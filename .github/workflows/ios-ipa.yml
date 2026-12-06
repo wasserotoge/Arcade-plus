@@ -1,0 +1,76 @@
+# Builds an unsigned (ldid fake-signed) IPA for TrollStore from an Xcode project exported on Windows.
+# 1. On Windows: Unity.exe -batchmode -quit -projectPath . -buildTarget iOS -executeMethod IosBuild.Export -iosOutput Build/iOS
+# 2. Zip Build/iOS as xcode-project.zip and upload it to a *draft* release (drafts are not public):
+#      gh release create ios-xcode --draft --title "iOS Xcode project" --notes "" xcode-project.zip
+#    (later: gh release upload ios-xcode xcode-project.zip --clobber)
+# 3. gh workflow run ios-ipa.yml -f tag=ios-xcode, then download the ArcadePlus-ipa artifact.
+name: iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Draft release tag that holds xcode-project.zip
+        required: true
+        default: ios-xcode
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - name: Download Xcode project
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${{ inputs.tag }}" --repo "${{ github.repository }}" --pattern xcode-project.zip
+          unzip -q xcode-project.zip -d proj
+          # zips made on Windows carry no unix permissions; il2cpp and the build scripts must be executable
+          chmod -R u+x proj
+          ls proj
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Build (no code signing)
+        working-directory: proj
+        run: |
+          set +e
+          xcodebuild -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ../dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > ../build.log 2>&1
+          status=$?
+          grep -n "error:" ../build.log | head -n 100
+          tail -n 40 ../build.log
+          exit $status
+
+      - name: Package IPA
+        run: |
+          brew install ldid
+          app=$(find dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          echo "app: $app"
+          exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
+          for fw in "$app"/Frameworks/*.framework; do
+            [ -d "$fw" ] && ldid -S "$fw/$(basename "$fw" .framework)"
+          done
+          ldid -S "$app/$exe"
+          mkdir Payload
+          cp -R "$app" Payload/
+          zip -qry ArcadePlus.ipa Payload
+          ls -la ArcadePlus.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArcadePlus-ipa
+          path: ArcadePlus.ipa
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
