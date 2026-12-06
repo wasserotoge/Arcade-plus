@@ -43,4 +43,19 @@ public static class IosBuild
 		Debug.Log($"[IosBuild] {report.summary.result}, {report.summary.totalErrors} errors, output {output}");
 		EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
 	}
+
+#if UNITY_IOS
+	// Show the app's Documents folder (Skin/, Background/, charts) in the Files app.
+	[UnityEditor.Callbacks.PostProcessBuild]
+	public static void PostProcess(BuildTarget target, string path)
+	{
+		if (target != BuildTarget.iOS) return;
+		var plistPath = System.IO.Path.Combine(path, "Info.plist");
+		var plist = new UnityEditor.iOS.Xcode.PlistDocument();
+		plist.ReadFromFile(plistPath);
+		plist.root.SetBoolean("UIFileSharingEnabled", true);
+		plist.root.SetBoolean("LSSupportsOpeningDocumentsInPlace", true);
+		plist.WriteToFile(plistPath);
+	}
+#endif
 }

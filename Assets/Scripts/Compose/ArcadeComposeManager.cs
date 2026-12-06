@@ -51,9 +51,9 @@ namespace Arcade.Compose
 		{
 			get
 			{
-				if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + "/Arcade"))
-					Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + "/Arcade");
-				return Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + "/Arcade";
+				if (!Directory.Exists(Arcade.Util.Platform.AppFolders.PreferencesRoot))
+					Directory.CreateDirectory(Arcade.Util.Platform.AppFolders.PreferencesRoot);
+				return Arcade.Util.Platform.AppFolders.PreferencesRoot;
 			}
 		}
 		public string PreferencesSavePath

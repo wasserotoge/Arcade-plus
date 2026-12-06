@@ -468,7 +468,7 @@ namespace Arcade.Compose
 			{
 				// Note: We do not hase the executable path available, so we use the dataPath
 				// but relationship between executable path and data path can be different in different platform.
-				return Path.Combine(new DirectoryInfo(Application.dataPath).Parent.FullName, "Skin");
+				return Path.Combine(Arcade.Util.Platform.AppFolders.UserDataRoot, "Skin");
 			}
 		}
 
@@ -477,7 +477,7 @@ namespace Arcade.Compose
 			get
 			{
 				// Note: Same as above
-				return Path.Combine(new DirectoryInfo(Application.dataPath).Parent.FullName, "Background");
+				return Path.Combine(Arcade.Util.Platform.AppFolders.UserDataRoot, "Background");
 			}
 		}
 		private void Awake()
