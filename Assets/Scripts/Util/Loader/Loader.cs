@@ -11,6 +11,48 @@ namespace Arcade.Util.Loader
 {
 	public static class Loader
 	{
+		// Decoded samples of the clips created here. The clips stream through PCMReaderCallback,
+		// so AudioClip.GetData can't read them; BPM detection and video rendering read these instead.
+		private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<AudioClip, AudioDataHost> audioDataHosts
+			= new System.Runtime.CompilerServices.ConditionalWeakTable<AudioClip, AudioDataHost>();
+
+		private static void RegisterAudioData(AudioClip clip, AudioDataHost host, int sampleRate)
+		{
+			host.sampleRate = sampleRate;
+			audioDataHosts.Remove(clip);
+			audioDataHosts.Add(clip, host);
+		}
+
+		// Interleaved samples of a clip, from the loader's buffer or (for regular clips) AudioClip.GetData.
+		public static bool TryGetAudioData(AudioClip clip, out float[] data, out int channels, out int sampleRate)
+		{
+			data = null;
+			channels = 0;
+			sampleRate = 0;
+			if (clip == null) return false;
+			if (audioDataHosts.TryGetValue(clip, out var host))
+			{
+				data = host.audioData;
+				channels = host.channels;
+				sampleRate = host.sampleRate;
+				return data != null;
+			}
+			try
+			{
+				clip.LoadAudioData();
+				var buffer = new float[clip.samples * clip.channels];
+				if (!clip.GetData(buffer, 0)) return false;
+				data = buffer;
+				channels = clip.channels;
+				sampleRate = clip.frequency;
+				return true;
+			}
+			catch (Exception)
+			{
+				return false;
+			}
+		}
+
 
 		private class AudioDataHost
 		{
@@ -18,6 +60,7 @@ namespace Arcade.Util.Loader
 			public int position = 0;
 
 			public int channels = 2;
+			public int sampleRate;
 
 			public string name;
 			public AudioDataHost(float[] audioData, int channels, string name)
@@ -80,6 +123,7 @@ namespace Arcade.Util.Loader
 			}
 			AudioDataHost dataHost = new AudioDataHost(audioData, channels, path);
 			AudioClip clip = AudioClip.Create(path, audioData.Length / channels, channels, sampleRate, false, dataHost.PCMReaderCallback, dataHost.PCMSetPositionCallback);
+			RegisterAudioData(clip, dataHost, sampleRate);
 			return clip;
 		}
 		// This is used to load audio files that supported by NAudio like wav/mp3(on windows)
@@ -115,6 +159,7 @@ namespace Arcade.Util.Loader
 			}
 			AudioDataHost dataHost = new AudioDataHost(audioData, channels, path);
 			AudioClip clip = AudioClip.Create(path, audioData.Length / channels, channels, sampleRate, false, dataHost.PCMReaderCallback, dataHost.PCMSetPositionCallback);
+			RegisterAudioData(clip, dataHost, sampleRate);
 			return clip;
 		}
 		// This is used to load audio files that supported by NVorbis like ogg
@@ -148,6 +193,7 @@ namespace Arcade.Util.Loader
 			}
 			AudioDataHost dataHost = new AudioDataHost(audioData, channels, path);
 			AudioClip clip = AudioClip.Create(path, audioData.Length / channels, channels, sampleRate, false, dataHost.PCMReaderCallback, dataHost.PCMSetPositionCallback);
+			RegisterAudioData(clip, dataHost, sampleRate);
 			return clip;
 		}
 		// This try all decoders used in arcade

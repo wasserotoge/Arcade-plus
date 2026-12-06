@@ -20,7 +20,9 @@ namespace Arcade.Compose.Operation
 		Tap = 1,
 		Hold = 2,
 		Arc = 3,
-		ArcTap = 4
+		ArcTap = 4,
+		// Arcade-One style: a standalone arctap on a 1ms void arc, without having to select an arc first
+		SingleArcTap = 5
 	}
 	public enum ClickToCreateArctapMode
 	{
@@ -163,6 +165,31 @@ namespace Arcade.Compose.Operation
 		{
 			Instance = this;
 		}
+		private void Start()
+		{
+			AddSingleArcTapMenuItem();
+		}
+
+		// The marking menu items live in the scene, so the extra entry is cloned from the Tap entry at runtime.
+		private void AddSingleArcTapMenuItem()
+		{
+			if (ClickToCreateItems == null) return;
+			MarkingMenuItem template = null;
+			foreach (var item in ClickToCreateItems)
+			{
+				if (item != null && !item.HasSubMenu && item.StartupText == "Tap") template = item;
+			}
+			if (template == null) return;
+			var clone = Instantiate(template, template.transform.parent);
+			clone.name = "SingleArcTap";
+			clone.StartupText = "单独 ArcTap";
+			clone.OnConfirmed = new UnityEngine.Events.UnityEvent();
+			clone.OnConfirmed.AddListener(() => SetClickToCreateMode(ClickToCreateMode.SingleArcTap));
+			clone.gameObject.SetActive(template.gameObject.activeSelf);
+			var items = new List<MarkingMenuItem>(ClickToCreateItems);
+			items.Insert(items.IndexOf(template) + 1, clone);
+			ClickToCreateItems = items.ToArray();
+		}
 		private void Update()
 		{
 			if (AdeInputManager.Instance.CheckHotkeyActionPressed(AdeInputManager.Instance.Hotkeys.ToggleClickToCreate))
@@ -190,6 +217,10 @@ namespace Arcade.Compose.Operation
 			else if (AdeInputManager.Instance.CheckHotkeyActionPressed(AdeInputManager.Instance.Hotkeys.ClickToCreateArctap))
 			{
 				SetClickToCreateMode(ClickToCreateMode.ArcTap);
+			}
+			else if (AdeInputManager.Instance.CheckHotkeyActionPressed(AdeInputManager.Instance.Hotkeys.ClickToCreateSingleArctap))
+			{
+				SetClickToCreateMode(ClickToCreateMode.SingleArcTap);
 			}
 
 			if (Mode == ClickToCreateMode.Idle) return;
@@ -560,6 +591,15 @@ namespace Arcade.Compose.Operation
 								cancellation = cancellation,
 							});
 						}
+					}
+					else if (mode == ClickToCreateMode.SingleArcTap)
+					{
+						var cancellation = new CancellationTokenSource();
+						return AdeOperationResult.FromOngoingOperation(new AdeOngoingOperation
+						{
+							task = ExecuteAddSingleArctap(cancellation.Token).WithExceptionLogger(),
+							cancellation = cancellation,
+						});
 					}
 					else if (mode == ClickToCreateMode.Hold)
 					{

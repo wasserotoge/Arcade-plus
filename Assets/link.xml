@@ -1,0 +1,36 @@
+<!--
+  IL2CPP managed code stripping keeps only code it can see being called statically.
+  The script engines (MoonSharp for Lua, Jint/Esprima for JavaScript) and Newtonsoft.Json
+  reach these types through reflection, so they must be preserved explicitly.
+-->
+<linker>
+  <!-- script interpreters: keep whole assemblies (they bind members by reflection) -->
+  <assembly fullname="MoonSharp.Interpreter" preserve="all" />
+  <assembly fullname="Jint" preserve="all" />
+  <assembly fullname="Esprima" preserve="all" />
+
+  <assembly fullname="Arcade">
+    <!-- 外置工具 API seen by Lua/JS tool scripts -->
+    <namespace fullname="Arcade.Compose.ExternalTools" preserve="all" />
+    <namespace fullname="Arcade.Compose.ExternalTools.Api" preserve="all" />
+
+    <!-- One features: scenecontrol script objects (SceneObject, TrackControl, AlphaControl,
+         SceneInfo, SceneScriptEvent, ...) and OnePreferences (stored as JSON) -->
+    <namespace fullname="Arcade.Compose.OneFeatures" preserve="all" />
+
+    <!-- JSON-serialised preference/metadata classes -->
+    <type fullname="Arcade.Compose.ArcadeProjectMetadata" preserve="all" />
+    <type fullname="Arcade.Compose.AdeChartDifficultyMetadata" preserve="all" />
+    <type fullname="Arcade.Compose.Feature.OBSPreferences" preserve="all" />
+    <type fullname="Arcade.Compose.Dialog.SoundPreferences" preserve="all" />
+
+    <!-- Enum.GetNames in the tool API -->
+    <type fullname="Arcade.Gameplay.Chart.ArcCurveType" preserve="all" />
+
+    <!-- ARCADE_TEST builds open a chart through reflection -->
+    <type fullname="Arcade.Compose.AdeProjectManager">
+      <method name="LoadProjectCoroutine" />
+      <field name="loadingCoroutine" />
+    </type>
+  </assembly>
+</linker>

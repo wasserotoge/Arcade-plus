@@ -124,6 +124,7 @@ namespace Arcade.Compose.Dialog
 		}
 
 		private SkinPreference preference = new SkinPreference();
+		public SkinPreference Preference { get => preference; }
 
 
 		public void OpenExternalBackgroundFolder()

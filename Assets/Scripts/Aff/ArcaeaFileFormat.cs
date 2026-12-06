@@ -105,8 +105,35 @@ namespace Arcade.Aff
 	{
 		public static RawAffChart ParseFromPath(string path)
 		{
-			RawAffChart chart = new RawAffChart();
 			using (StreamReader reader = new StreamReader(path))
+			{
+				return ParseFromReader(reader, true);
+			}
+		}
+
+		// Parses aff text (metadata header, "-", then events). Used by 原始数据编辑 for chart fragments.
+		public static RawAffChart ParseFromText(string text, bool log = false)
+		{
+			using (StringReader reader = new StringReader(text))
+			{
+				return ParseFromReader(reader, log);
+			}
+		}
+
+		// One event as it would appear in the .aff file (timing groups include their contents).
+		public static string ItemToString(IRawAffItem item)
+		{
+			using (StringWriter writer = new StringWriter(CultureInfo.InvariantCulture))
+			{
+				writer.NewLine = "\n";
+				writeItem(writer, item);
+				return writer.ToString();
+			}
+		}
+
+		static RawAffChart ParseFromReader(TextReader reader, bool log)
+		{
+			RawAffChart chart = new RawAffChart();
 			{
 				// manually parse metadata
 				int metadataLinesCount = 0;
@@ -208,6 +235,7 @@ namespace Arcade.Aff
 					ParseTreeWalker.Default.Walk(new AffTypeChecker(chart, metadataLinesCount), tree);
 				}
 			}
+			if (!log) return chart;
 			foreach (string warning in chart.warning)
 			{
 				Debug.LogWarning(warning);

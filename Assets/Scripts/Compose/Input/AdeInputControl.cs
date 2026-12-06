@@ -257,6 +257,105 @@ namespace Arcade.Compose
                     ""initialStateCheck"": true
                 },
                 {
+                    ""name"": ""Click To Create Single Arctap"",
+                    ""type"": ""Value"",
+                    ""id"": ""eac1f4b9-bf39-4b70-8b6f-d04971d36bbf"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""External Tools"",
+                    ""type"": ""Value"",
+                    ""id"": ""c358651f-d5ea-46a1-88bf-0ff77928f338"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Range Select Guided"",
+                    ""type"": ""Value"",
+                    ""id"": ""259f614d-96dc-4b00-aef3-123556f2bb25"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Jump To Selection"",
+                    ""type"": ""Value"",
+                    ""id"": ""eed8c9b8-8ce6-46ad-9abd-37145b5de169"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Raw Data Edit"",
+                    ""type"": ""Value"",
+                    ""id"": ""c9d5a787-2ff7-4fd1-bece-7f298687d295"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Selected Arc Void"",
+                    ""type"": ""Value"",
+                    ""id"": ""3dc4dfb1-0f85-496e-9833-ee84d917a297"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Selected Arc Color"",
+                    ""type"": ""Value"",
+                    ""id"": ""cb39d44d-dbe8-4d23-903f-08e5409be4ab"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Selected Arc Type Swap"",
+                    ""type"": ""Value"",
+                    ""id"": ""90655c3e-59e3-46f4-8448-93040cf6e327"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Selected Arc Type Cycle"",
+                    ""type"": ""Value"",
+                    ""id"": ""f4edb9fa-f555-412f-8d6d-20d25d5e07b8"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""Middle Drag Mode"",
+                    ""type"": ""Value"",
+                    ""id"": ""923e64ab-e58d-4400-9e98-128dec15951a"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""One Features"",
+                    ""type"": ""Value"",
+                    ""id"": ""198bbfe9-757f-4b36-b695-5bebddb477c9"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
+                },
+                {
                     ""name"": ""Play When Holding"",
                     ""type"": ""Value"",
                     ""id"": ""906c56a2-3584-45c7-a679-d656873a9e8f"",
@@ -1568,6 +1667,611 @@ namespace Arcade.Compose
                 },
                 {
                     ""name"": ""Key With Modifiers"",
+                    ""id"": ""d199a6e0-3821-4d45-a90c-0c5429b1eea9"",
+                    ""path"": ""KeyWithModifiers"",
+                    ""interactions"": ""HotKey"",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Click To Create Single Arctap"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""key"",
+                    ""id"": ""cc1e5e8e-eae5-430b-9bf5-9e8d5c3e1bcb"",
+                    ""path"": ""<Keyboard>/5"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Click To Create Single Arctap"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier1"",
+                    ""id"": ""80e5af2d-6d40-4805-95b8-a639de34038a"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Click To Create Single Arctap"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier2"",
+                    ""id"": ""278e656a-3252-4332-b859-305006d4631d"",
+                    ""path"": ""<Keyboard>/alt"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Click To Create Single Arctap"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier3"",
+                    ""id"": ""c37a8035-22dc-47f4-8c07-1c6127185d5e"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Click To Create Single Arctap"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Key With Modifiers"",
+                    ""id"": ""fe89385e-9ef1-4a75-a3ce-6eb74645989b"",
+                    ""path"": ""KeyWithModifiers"",
+                    ""interactions"": ""HotKey"",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""External Tools"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""key"",
+                    ""id"": ""b988977e-bc54-49f0-a474-30d7d60a9338"",
+                    ""path"": ""<Keyboard>/t"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""External Tools"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier1"",
+                    ""id"": ""5f4b9d56-f1f8-4f30-9ac7-96ee2ace04e5"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""External Tools"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier2"",
+                    ""id"": ""28e87cfe-ff3f-4db3-be65-962aa9eefd17"",
+                    ""path"": ""<Keyboard>/alt"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""External Tools"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier3"",
+                    ""id"": ""f1746eab-fe1d-4073-a9b6-dadfe6c18cd3"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""External Tools"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Key With Modifiers"",
+                    ""id"": ""e29fe494-30d9-4dea-917b-5918a3981068"",
+                    ""path"": ""KeyWithModifiers"",
+                    ""interactions"": ""HotKey(needModifier1=true)"",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Range Select Guided"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""key"",
+                    ""id"": ""4a7d527c-ad16-42ea-9114-1fcb4e2f5953"",
+                    ""path"": ""<Keyboard>/r"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Range Select Guided"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier1"",
+                    ""id"": ""f4ee5d44-c021-4932-bdab-dbc1d163fa10"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Range Select Guided"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier2"",
+                    ""id"": ""4ea8e731-b021-4db4-b764-d5a632acc738"",
+                    ""path"": ""<Keyboard>/alt"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Range Select Guided"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier3"",
+                    ""id"": ""2828db5d-d0d8-4334-9bd7-51828e8304ee"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Range Select Guided"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Key With Modifiers"",
+                    ""id"": ""5ab2c9ac-d0e1-47f9-9600-150504f77dca"",
+                    ""path"": ""KeyWithModifiers"",
+                    ""interactions"": ""HotKey(needModifier1=true)"",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Jump To Selection"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""key"",
+                    ""id"": ""546c62af-1966-4410-bb96-d09dc2b1618f"",
+                    ""path"": ""<Keyboard>/j"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Jump To Selection"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier1"",
+                    ""id"": ""34902a22-b761-4f9d-8144-264c9288e8b9"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Jump To Selection"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier2"",
+                    ""id"": ""c029ac26-5e28-4168-a70e-fc4dc115ad1e"",
+                    ""path"": ""<Keyboard>/alt"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Jump To Selection"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier3"",
+                    ""id"": ""c67a339b-6ea0-470d-83f0-d862d72657eb"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Jump To Selection"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Key With Modifiers"",
+                    ""id"": ""8580cc78-a5a0-4dbe-8b18-95cfbfe614db"",
+                    ""path"": ""KeyWithModifiers"",
+                    ""interactions"": ""HotKey(needModifier1=true)"",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Raw Data Edit"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""key"",
+                    ""id"": ""95899ca0-58a7-4a01-844a-1e0f8f30f6c2"",
+                    ""path"": ""<Keyboard>/e"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Raw Data Edit"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier1"",
+                    ""id"": ""db83778d-f015-4238-8d1b-6204747ca747"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Raw Data Edit"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier2"",
+                    ""id"": ""8eed3830-12e4-4c31-a0b4-7fe76274e360"",
+                    ""path"": ""<Keyboard>/alt"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Raw Data Edit"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier3"",
+                    ""id"": ""10a2bb4d-c513-4fab-916e-2839203ae005"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Raw Data Edit"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Key With Modifiers"",
+                    ""id"": ""3dada978-7058-469e-b6e5-a2c51a6d174b"",
+                    ""path"": ""KeyWithModifiers"",
+                    ""interactions"": ""HotKey(needModifier2=true)"",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Void"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""key"",
+                    ""id"": ""9dd0fe92-8c90-4200-b3cd-3913a570a479"",
+                    ""path"": ""<Keyboard>/q"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Void"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier1"",
+                    ""id"": ""73cc8e0b-628f-4cc4-83a3-3ef6c79583d7"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Void"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier2"",
+                    ""id"": ""3060e20f-8a46-45c2-85a3-0ca0a79cbd54"",
+                    ""path"": ""<Keyboard>/alt"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Void"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier3"",
+                    ""id"": ""69985521-f96d-46c8-a1db-0896fb80eb4b"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Void"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Key With Modifiers"",
+                    ""id"": ""135e3aeb-51cb-47df-b8fc-eb23b8d82cef"",
+                    ""path"": ""KeyWithModifiers"",
+                    ""interactions"": ""HotKey(needModifier2=true)"",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Color"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""key"",
+                    ""id"": ""97d4f491-7ef9-422c-b6da-9f750a1478e8"",
+                    ""path"": ""<Keyboard>/w"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Color"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier1"",
+                    ""id"": ""bcc9dd0b-d26c-487c-bc69-0b054ae38913"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Color"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier2"",
+                    ""id"": ""4a12cf7a-00cc-4ab6-ac99-a36520449682"",
+                    ""path"": ""<Keyboard>/alt"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Color"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier3"",
+                    ""id"": ""246ad67a-c08a-4933-a4d0-67bcb73470b9"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Color"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Key With Modifiers"",
+                    ""id"": ""24d98ce6-7c58-4340-85e0-ec8ff5e896d8"",
+                    ""path"": ""KeyWithModifiers"",
+                    ""interactions"": ""HotKey(needModifier2=true)"",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Type Swap"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""key"",
+                    ""id"": ""4ecf01e5-b8b6-40e4-9e24-fcaacebd5db3"",
+                    ""path"": ""<Keyboard>/e"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Type Swap"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier1"",
+                    ""id"": ""159f5751-290e-4abf-93d1-aee0921b5bf4"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Type Swap"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier2"",
+                    ""id"": ""7c27f5e4-fa81-47ff-ae7b-6e2aa1b9c971"",
+                    ""path"": ""<Keyboard>/alt"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Type Swap"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier3"",
+                    ""id"": ""35405361-07dd-472e-8b4d-52175b2b8cff"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Type Swap"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Key With Modifiers"",
+                    ""id"": ""9d287821-cfca-47ec-92d4-df9cd23e0e60"",
+                    ""path"": ""KeyWithModifiers"",
+                    ""interactions"": ""HotKey(needModifier2=true)"",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Type Cycle"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""key"",
+                    ""id"": ""c0dbccde-5495-4bad-8539-5004eb7ae955"",
+                    ""path"": ""<Keyboard>/r"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Type Cycle"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier1"",
+                    ""id"": ""0eef743e-1bfb-4349-bcda-7b54e3242a84"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Type Cycle"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier2"",
+                    ""id"": ""08a13870-ff01-45ff-80e0-8512bbaa2482"",
+                    ""path"": ""<Keyboard>/alt"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Type Cycle"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier3"",
+                    ""id"": ""ac063f12-2133-4b6f-9f55-962d046dcb9a"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Selected Arc Type Cycle"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Key With Modifiers"",
+                    ""id"": ""a4216af5-2f71-4e3d-bd08-c46bdb318b87"",
+                    ""path"": ""KeyWithModifiers"",
+                    ""interactions"": ""HotKey(needModifier2=true)"",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Middle Drag Mode"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""key"",
+                    ""id"": ""3ba44ab1-03d3-43f1-86bb-7c2d776892bd"",
+                    ""path"": ""<Keyboard>/d"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Middle Drag Mode"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier1"",
+                    ""id"": ""8a93836c-6a24-4d62-9d79-07598dd3b84d"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Middle Drag Mode"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier2"",
+                    ""id"": ""687a7ebe-4d32-47ce-b9d6-d7709cd41dc5"",
+                    ""path"": ""<Keyboard>/alt"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Middle Drag Mode"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier3"",
+                    ""id"": ""071c1cd9-543b-4e23-8dc3-1af349e1486d"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Middle Drag Mode"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Key With Modifiers"",
+                    ""id"": ""3ea2520f-1199-4e33-a02c-a719395d7134"",
+                    ""path"": ""KeyWithModifiers"",
+                    ""interactions"": ""HotKey(needModifier1=true)"",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""One Features"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""key"",
+                    ""id"": ""6976d2a2-28e5-452c-8d2d-e5fe23345b6e"",
+                    ""path"": ""<Keyboard>/p"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""One Features"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier1"",
+                    ""id"": ""3bdd66e4-dd91-46de-b8b8-55fcf45e191d"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""One Features"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier2"",
+                    ""id"": ""986ae8c7-2b51-4469-9421-690f1680de8f"",
+                    ""path"": ""<Keyboard>/alt"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""One Features"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""modifier3"",
+                    ""id"": ""d4fafbe4-cf38-4a95-ae89-2835281a7a59"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""One Features"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""Key With Modifiers"",
                     ""id"": ""fc7bf4cf-ac7a-4c7f-aa3f-77ebad3f417f"",
                     ""path"": ""KeyWithModifiers"",
                     ""interactions"": ""HotKey(needModifier3=true)"",
@@ -2429,6 +3133,17 @@ namespace Arcade.Compose
             m_ArcadeHotkey_ClickToCreateArcColor = m_ArcadeHotkey.FindAction("Click To Create Arc Color", throwIfNotFound: true);
             m_ArcadeHotkey_ClickToCreateArcCurveType = m_ArcadeHotkey.FindAction("Click To Create Arc Curve Type", throwIfNotFound: true);
             m_ArcadeHotkey_ClickToCreateArctapMode = m_ArcadeHotkey.FindAction("Click To Create Arctap Mode", throwIfNotFound: true);
+            m_ArcadeHotkey_ClickToCreateSingleArctap = m_ArcadeHotkey.FindAction("Click To Create Single Arctap", throwIfNotFound: true);
+            m_ArcadeHotkey_ExternalTools = m_ArcadeHotkey.FindAction("External Tools", throwIfNotFound: true);
+            m_ArcadeHotkey_RangeSelectGuided = m_ArcadeHotkey.FindAction("Range Select Guided", throwIfNotFound: true);
+            m_ArcadeHotkey_JumpToSelection = m_ArcadeHotkey.FindAction("Jump To Selection", throwIfNotFound: true);
+            m_ArcadeHotkey_RawDataEdit = m_ArcadeHotkey.FindAction("Raw Data Edit", throwIfNotFound: true);
+            m_ArcadeHotkey_SelectedArcVoid = m_ArcadeHotkey.FindAction("Selected Arc Void", throwIfNotFound: true);
+            m_ArcadeHotkey_SelectedArcColor = m_ArcadeHotkey.FindAction("Selected Arc Color", throwIfNotFound: true);
+            m_ArcadeHotkey_SelectedArcTypeSwap = m_ArcadeHotkey.FindAction("Selected Arc Type Swap", throwIfNotFound: true);
+            m_ArcadeHotkey_SelectedArcTypeCycle = m_ArcadeHotkey.FindAction("Selected Arc Type Cycle", throwIfNotFound: true);
+            m_ArcadeHotkey_MiddleDragMode = m_ArcadeHotkey.FindAction("Middle Drag Mode", throwIfNotFound: true);
+            m_ArcadeHotkey_OneFeatures = m_ArcadeHotkey.FindAction("One Features", throwIfNotFound: true);
             m_ArcadeHotkey_PlayWhenHolding = m_ArcadeHotkey.FindAction("Play When Holding", throwIfNotFound: true);
             m_ArcadeHotkey_PreviewWhenHolding = m_ArcadeHotkey.FindAction("Preview When Holding", throwIfNotFound: true);
             m_ArcadeHotkey_PlayOrPause = m_ArcadeHotkey.FindAction("Play Or Pause", throwIfNotFound: true);
@@ -2550,6 +3265,17 @@ namespace Arcade.Compose
         private readonly InputAction m_ArcadeHotkey_ClickToCreateArcColor;
         private readonly InputAction m_ArcadeHotkey_ClickToCreateArcCurveType;
         private readonly InputAction m_ArcadeHotkey_ClickToCreateArctapMode;
+        private readonly InputAction m_ArcadeHotkey_ClickToCreateSingleArctap;
+        private readonly InputAction m_ArcadeHotkey_ExternalTools;
+        private readonly InputAction m_ArcadeHotkey_RangeSelectGuided;
+        private readonly InputAction m_ArcadeHotkey_JumpToSelection;
+        private readonly InputAction m_ArcadeHotkey_RawDataEdit;
+        private readonly InputAction m_ArcadeHotkey_SelectedArcVoid;
+        private readonly InputAction m_ArcadeHotkey_SelectedArcColor;
+        private readonly InputAction m_ArcadeHotkey_SelectedArcTypeSwap;
+        private readonly InputAction m_ArcadeHotkey_SelectedArcTypeCycle;
+        private readonly InputAction m_ArcadeHotkey_MiddleDragMode;
+        private readonly InputAction m_ArcadeHotkey_OneFeatures;
         private readonly InputAction m_ArcadeHotkey_PlayWhenHolding;
         private readonly InputAction m_ArcadeHotkey_PreviewWhenHolding;
         private readonly InputAction m_ArcadeHotkey_PlayOrPause;
@@ -2650,6 +3376,50 @@ namespace Arcade.Compose
             /// Provides access to the underlying input action "ArcadeHotkey/ClickToCreateArctapMode".
             /// </summary>
             public InputAction @ClickToCreateArctapMode => m_Wrapper.m_ArcadeHotkey_ClickToCreateArctapMode;
+            /// <summary>
+            /// Provides access to the underlying input action "ArcadeHotkey/ClickToCreateSingleArctap".
+            /// </summary>
+            public InputAction @ClickToCreateSingleArctap => m_Wrapper.m_ArcadeHotkey_ClickToCreateSingleArctap;
+            /// <summary>
+            /// Provides access to the underlying input action "ArcadeHotkey/ExternalTools".
+            /// </summary>
+            public InputAction @ExternalTools => m_Wrapper.m_ArcadeHotkey_ExternalTools;
+            /// <summary>
+            /// Provides access to the underlying input action "ArcadeHotkey/RangeSelectGuided".
+            /// </summary>
+            public InputAction @RangeSelectGuided => m_Wrapper.m_ArcadeHotkey_RangeSelectGuided;
+            /// <summary>
+            /// Provides access to the underlying input action "ArcadeHotkey/JumpToSelection".
+            /// </summary>
+            public InputAction @JumpToSelection => m_Wrapper.m_ArcadeHotkey_JumpToSelection;
+            /// <summary>
+            /// Provides access to the underlying input action "ArcadeHotkey/RawDataEdit".
+            /// </summary>
+            public InputAction @RawDataEdit => m_Wrapper.m_ArcadeHotkey_RawDataEdit;
+            /// <summary>
+            /// Provides access to the underlying input action "ArcadeHotkey/SelectedArcVoid".
+            /// </summary>
+            public InputAction @SelectedArcVoid => m_Wrapper.m_ArcadeHotkey_SelectedArcVoid;
+            /// <summary>
+            /// Provides access to the underlying input action "ArcadeHotkey/SelectedArcColor".
+            /// </summary>
+            public InputAction @SelectedArcColor => m_Wrapper.m_ArcadeHotkey_SelectedArcColor;
+            /// <summary>
+            /// Provides access to the underlying input action "ArcadeHotkey/SelectedArcTypeSwap".
+            /// </summary>
+            public InputAction @SelectedArcTypeSwap => m_Wrapper.m_ArcadeHotkey_SelectedArcTypeSwap;
+            /// <summary>
+            /// Provides access to the underlying input action "ArcadeHotkey/SelectedArcTypeCycle".
+            /// </summary>
+            public InputAction @SelectedArcTypeCycle => m_Wrapper.m_ArcadeHotkey_SelectedArcTypeCycle;
+            /// <summary>
+            /// Provides access to the underlying input action "ArcadeHotkey/MiddleDragMode".
+            /// </summary>
+            public InputAction @MiddleDragMode => m_Wrapper.m_ArcadeHotkey_MiddleDragMode;
+            /// <summary>
+            /// Provides access to the underlying input action "ArcadeHotkey/OneFeatures".
+            /// </summary>
+            public InputAction @OneFeatures => m_Wrapper.m_ArcadeHotkey_OneFeatures;
             /// <summary>
             /// Provides access to the underlying input action "ArcadeHotkey/PlayWhenHolding".
             /// </summary>
@@ -2798,6 +3568,39 @@ namespace Arcade.Compose
                 @ClickToCreateArctapMode.started += instance.OnClickToCreateArctapMode;
                 @ClickToCreateArctapMode.performed += instance.OnClickToCreateArctapMode;
                 @ClickToCreateArctapMode.canceled += instance.OnClickToCreateArctapMode;
+                @ClickToCreateSingleArctap.started += instance.OnClickToCreateSingleArctap;
+                @ClickToCreateSingleArctap.performed += instance.OnClickToCreateSingleArctap;
+                @ClickToCreateSingleArctap.canceled += instance.OnClickToCreateSingleArctap;
+                @ExternalTools.started += instance.OnExternalTools;
+                @ExternalTools.performed += instance.OnExternalTools;
+                @ExternalTools.canceled += instance.OnExternalTools;
+                @RangeSelectGuided.started += instance.OnRangeSelectGuided;
+                @RangeSelectGuided.performed += instance.OnRangeSelectGuided;
+                @RangeSelectGuided.canceled += instance.OnRangeSelectGuided;
+                @JumpToSelection.started += instance.OnJumpToSelection;
+                @JumpToSelection.performed += instance.OnJumpToSelection;
+                @JumpToSelection.canceled += instance.OnJumpToSelection;
+                @RawDataEdit.started += instance.OnRawDataEdit;
+                @RawDataEdit.performed += instance.OnRawDataEdit;
+                @RawDataEdit.canceled += instance.OnRawDataEdit;
+                @SelectedArcVoid.started += instance.OnSelectedArcVoid;
+                @SelectedArcVoid.performed += instance.OnSelectedArcVoid;
+                @SelectedArcVoid.canceled += instance.OnSelectedArcVoid;
+                @SelectedArcColor.started += instance.OnSelectedArcColor;
+                @SelectedArcColor.performed += instance.OnSelectedArcColor;
+                @SelectedArcColor.canceled += instance.OnSelectedArcColor;
+                @SelectedArcTypeSwap.started += instance.OnSelectedArcTypeSwap;
+                @SelectedArcTypeSwap.performed += instance.OnSelectedArcTypeSwap;
+                @SelectedArcTypeSwap.canceled += instance.OnSelectedArcTypeSwap;
+                @SelectedArcTypeCycle.started += instance.OnSelectedArcTypeCycle;
+                @SelectedArcTypeCycle.performed += instance.OnSelectedArcTypeCycle;
+                @SelectedArcTypeCycle.canceled += instance.OnSelectedArcTypeCycle;
+                @MiddleDragMode.started += instance.OnMiddleDragMode;
+                @MiddleDragMode.performed += instance.OnMiddleDragMode;
+                @MiddleDragMode.canceled += instance.OnMiddleDragMode;
+                @OneFeatures.started += instance.OnOneFeatures;
+                @OneFeatures.performed += instance.OnOneFeatures;
+                @OneFeatures.canceled += instance.OnOneFeatures;
                 @PlayWhenHolding.started += instance.OnPlayWhenHolding;
                 @PlayWhenHolding.performed += instance.OnPlayWhenHolding;
                 @PlayWhenHolding.canceled += instance.OnPlayWhenHolding;
@@ -2914,6 +3717,39 @@ namespace Arcade.Compose
                 @ClickToCreateArctapMode.started -= instance.OnClickToCreateArctapMode;
                 @ClickToCreateArctapMode.performed -= instance.OnClickToCreateArctapMode;
                 @ClickToCreateArctapMode.canceled -= instance.OnClickToCreateArctapMode;
+                @ClickToCreateSingleArctap.started -= instance.OnClickToCreateSingleArctap;
+                @ClickToCreateSingleArctap.performed -= instance.OnClickToCreateSingleArctap;
+                @ClickToCreateSingleArctap.canceled -= instance.OnClickToCreateSingleArctap;
+                @ExternalTools.started -= instance.OnExternalTools;
+                @ExternalTools.performed -= instance.OnExternalTools;
+                @ExternalTools.canceled -= instance.OnExternalTools;
+                @RangeSelectGuided.started -= instance.OnRangeSelectGuided;
+                @RangeSelectGuided.performed -= instance.OnRangeSelectGuided;
+                @RangeSelectGuided.canceled -= instance.OnRangeSelectGuided;
+                @JumpToSelection.started -= instance.OnJumpToSelection;
+                @JumpToSelection.performed -= instance.OnJumpToSelection;
+                @JumpToSelection.canceled -= instance.OnJumpToSelection;
+                @RawDataEdit.started -= instance.OnRawDataEdit;
+                @RawDataEdit.performed -= instance.OnRawDataEdit;
+                @RawDataEdit.canceled -= instance.OnRawDataEdit;
+                @SelectedArcVoid.started -= instance.OnSelectedArcVoid;
+                @SelectedArcVoid.performed -= instance.OnSelectedArcVoid;
+                @SelectedArcVoid.canceled -= instance.OnSelectedArcVoid;
+                @SelectedArcColor.started -= instance.OnSelectedArcColor;
+                @SelectedArcColor.performed -= instance.OnSelectedArcColor;
+                @SelectedArcColor.canceled -= instance.OnSelectedArcColor;
+                @SelectedArcTypeSwap.started -= instance.OnSelectedArcTypeSwap;
+                @SelectedArcTypeSwap.performed -= instance.OnSelectedArcTypeSwap;
+                @SelectedArcTypeSwap.canceled -= instance.OnSelectedArcTypeSwap;
+                @SelectedArcTypeCycle.started -= instance.OnSelectedArcTypeCycle;
+                @SelectedArcTypeCycle.performed -= instance.OnSelectedArcTypeCycle;
+                @SelectedArcTypeCycle.canceled -= instance.OnSelectedArcTypeCycle;
+                @MiddleDragMode.started -= instance.OnMiddleDragMode;
+                @MiddleDragMode.performed -= instance.OnMiddleDragMode;
+                @MiddleDragMode.canceled -= instance.OnMiddleDragMode;
+                @OneFeatures.started -= instance.OnOneFeatures;
+                @OneFeatures.performed -= instance.OnOneFeatures;
+                @OneFeatures.canceled -= instance.OnOneFeatures;
                 @PlayWhenHolding.started -= instance.OnPlayWhenHolding;
                 @PlayWhenHolding.performed -= instance.OnPlayWhenHolding;
                 @PlayWhenHolding.canceled -= instance.OnPlayWhenHolding;
@@ -3249,6 +4085,83 @@ namespace Arcade.Compose
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnClickToCreateArctapMode(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Click To Create Single Arctap" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnClickToCreateSingleArctap(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "External Tools" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnExternalTools(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Range Select Guided" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnRangeSelectGuided(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Jump To Selection" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnJumpToSelection(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Raw Data Edit" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnRawDataEdit(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Selected Arc Void" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSelectedArcVoid(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Selected Arc Color" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSelectedArcColor(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Selected Arc Type Swap" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSelectedArcTypeSwap(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Selected Arc Type Cycle" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSelectedArcTypeCycle(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Middle Drag Mode" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnMiddleDragMode(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "One Features" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnOneFeatures(InputAction.CallbackContext context);
             /// <summary>
             /// Method invoked when associated input action "Play When Holding" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>

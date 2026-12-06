@@ -134,6 +134,13 @@ namespace Arcade.Compose
 
 		private int? overriddenCursorTiming = null;
 
+		// Puts the wall (coordinate plane) at a fixed timing instead of following the cursor.
+		// Used by middle-button position dragging; null restores the default.
+		public void SetOverriddenCursorTiming(int? timing)
+		{
+			if (currentSelectTaskType == null) overriddenCursorTiming = timing;
+		}
+
 		private enum SelectTaskType
 		{
 			Timing,

@@ -146,6 +146,8 @@ namespace Arcade.Compose
 		}
 		private void Start()
 		{
+			ExternalTools.AdeExternalTools.Attach(gameObject);
+			OneFeatures.AdeOneFeatures.Attach(gameObject);
 			ArcGameplayManager.Instance.OnMusicFinished.AddListener(Pause);
 			ResolutionDropdown.onValueChanged.AddListener((int value) =>
 			{
@@ -232,6 +234,7 @@ namespace Arcade.Compose
 			return false;
 		}
 
+		private float scrollRemainder;
 		private void CheckScroll()
 		{
 			int timing = GameplayManager.ChartTiming;
@@ -291,7 +294,21 @@ namespace Arcade.Compose
 			else if (Mouse.current.scroll.ReadValue().y != 0 && AdeGameplayContentInputHandler.InputActive)
 			{
 				CheckScrollingOperation(null, 0f, 0f);
-				timing = AdeGridManager.Instance.AttachScroll(timing, Mouse.current.scroll.ReadValue().y);
+				// scroll sensitivity: wheel notches (Windows reports 120 per notch) times the multiplier, one grid step per whole unit
+				float raw = Mouse.current.scroll.ReadValue().y;
+				float notches = Mathf.Abs(raw) >= 30 ? raw / 120f : raw;
+				if (Mathf.Sign(notches) != Mathf.Sign(scrollRemainder)) scrollRemainder = 0;
+				scrollRemainder += notches * OneFeatures.OnePreferences.Current.ScrollSensitivity;
+				int steps = (int)scrollRemainder;
+				if (steps == 0)
+				{
+					return;
+				}
+				scrollRemainder -= steps;
+				for (int i = 0; i < Mathf.Abs(steps); i++)
+				{
+					timing = AdeGridManager.Instance.AttachScroll(timing, Mathf.Sign(steps));
+				}
 			}
 			else
 			{

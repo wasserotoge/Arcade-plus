@@ -22,12 +22,14 @@ namespace Arcade.Compose
 	{
 		public string Rating;
 		public float BaseBpm;
+		public string ChartDesigner;
 	}
 	[Serializable]
 	public class ArcadeProjectMetadata
 	{
 		public string Title;
 		public string Artist;
+		public string Illustrator;
 		public float BaseBpm;
 		public AdeChartDifficultyMetadata[] Difficulties = new AdeChartDifficultyMetadata[AdeProjectManager.DIFFICULTY_COUNT];
 
@@ -557,6 +559,26 @@ namespace Arcade.Compose
 			}
 			CurrentProjectMetadata.Difficulties[CurrentDifficulty].Rating = Diff.text;
 			File.WriteAllText(ProjectMetadataFilePath, JsonConvert.SerializeObject(CurrentProjectMetadata));
+		}
+		public void SaveMetadata()
+		{
+			if (CurrentProjectMetadata == null || CurrentProjectFolder == null) return;
+			File.WriteAllText(ProjectMetadataFilePath, JsonConvert.SerializeObject(CurrentProjectMetadata));
+		}
+		public AdeChartDifficultyMetadata CurrentDifficultyMetadata(bool create)
+		{
+			if (CurrentProjectMetadata == null || CurrentDifficulty < 0 || CurrentDifficulty >= DIFFICULTY_COUNT) return null;
+			if (CurrentProjectMetadata.Difficulties == null || CurrentProjectMetadata.Difficulties.Length < DIFFICULTY_COUNT)
+			{
+				var old = CurrentProjectMetadata.Difficulties ?? new AdeChartDifficultyMetadata[0];
+				CurrentProjectMetadata.Difficulties = new AdeChartDifficultyMetadata[DIFFICULTY_COUNT];
+				Array.Copy(old, CurrentProjectMetadata.Difficulties, old.Length);
+			}
+			if (CurrentProjectMetadata.Difficulties[CurrentDifficulty] == null && create)
+			{
+				CurrentProjectMetadata.Difficulties[CurrentDifficulty] = new AdeChartDifficultyMetadata();
+			}
+			return CurrentProjectMetadata.Difficulties[CurrentDifficulty];
 		}
 		public void OnBaseBpmEdited()
 		{

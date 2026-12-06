@@ -348,17 +348,38 @@ namespace Arcade.Gameplay
 			Color arcRedHigh, Color arcBlueHigh, Color arcGreenHigh, Color arcUnknownHigh,
 			Color arcVoid, Color arcDesignant, Color arcTapDesignant)
 		{
-			ArcRedLow = arcRedLow;
-			ArcBlueLow = arcBlueLow;
-			ArcGreenLow = arcGreenLow;
-			ArcUnknownLow = arcUnknownLow;
-			ArcRedHigh = arcRedHigh;
-			ArcBlueHigh = arcBlueHigh;
-			ArcGreenHigh = arcGreenHigh;
-			ArcUnknownHigh = arcUnknownHigh;
-			ArcVoid = arcVoid;
-			ArcDesignant = arcDesignant;
-			ArcTapDesignant = arcTapDesignant;
+			skinArcColors = new Color[] {
+				arcRedLow, arcBlueLow, arcGreenLow, arcUnknownLow,
+				arcRedHigh, arcBlueHigh, arcGreenHigh, arcUnknownHigh,
+				arcVoid, arcDesignant, arcTapDesignant };
+			ApplyArcColors();
+		}
+
+		// Colors from the skin, kept so a color override (音轨颜色设置) can be turned off again.
+		private Color[] skinArcColors;
+		// Same order as SetArcColors' parameters. Returns the colors to use instead (or the input unchanged).
+		public static Func<Color[], Color[]> ArcColorFilter;
+
+		public void ReapplyArcColors()
+		{
+			if (skinArcColors != null) ApplyArcColors();
+		}
+
+		private void ApplyArcColors()
+		{
+			Color[] c = (Color[])skinArcColors.Clone();
+			if (ArcColorFilter != null) c = ArcColorFilter(c);
+			ArcRedLow = c[0];
+			ArcBlueLow = c[1];
+			ArcGreenLow = c[2];
+			ArcUnknownLow = c[3];
+			ArcRedHigh = c[4];
+			ArcBlueHigh = c[5];
+			ArcGreenHigh = c[6];
+			ArcUnknownHigh = c[7];
+			ArcVoid = c[8];
+			ArcDesignant = c[9];
+			ArcTapDesignant = c[10];
 			ArcArcRenderer prefabRenderer = ArcNotePrefab.GetComponent<ArcArcRenderer>();
 			prefabRenderer.ReloadColor();
 			foreach (ArcArc arc in Arcs)
