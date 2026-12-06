@@ -24,6 +24,9 @@
     <type fullname="Arcade.Compose.Feature.OBSPreferences" preserve="all" />
     <type fullname="Arcade.Compose.Dialog.SoundPreferences" preserve="all" />
 
+    <!-- hotkey interaction and composite: registered with the Input System and created by reflection -->
+    <namespace fullname="Arcade.Util.Input" preserve="all" />
+
     <!-- Enum.GetNames in the tool API -->
     <type fullname="Arcade.Gameplay.Chart.ArcCurveType" preserve="all" />
 

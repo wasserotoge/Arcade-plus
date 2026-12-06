@@ -12,6 +12,24 @@ namespace Arcade.Util.Platform
 		private static Mouse placeholderMouse;
 		private static Keyboard placeholderKeyboard;
 
+		// The touch layer (Compose/Mobile) drives these: touches become mouse events, toolbar buttons become key presses.
+		public static Mouse PlaceholderMouse
+		{
+			get
+			{
+				if (placeholderMouse == null || !placeholderMouse.added) placeholderMouse = InputSystem.AddDevice<Mouse>("PlaceholderMouse");
+				return placeholderMouse;
+			}
+		}
+		public static Keyboard PlaceholderKeyboard
+		{
+			get
+			{
+				if (placeholderKeyboard == null || !placeholderKeyboard.added) placeholderKeyboard = InputSystem.AddDevice<Keyboard>("PlaceholderKeyboard");
+				return placeholderKeyboard;
+			}
+		}
+
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
 		private static void Install()
 		{

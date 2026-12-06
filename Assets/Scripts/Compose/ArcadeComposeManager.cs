@@ -148,6 +148,7 @@ namespace Arcade.Compose
 		{
 			ExternalTools.AdeExternalTools.Attach(gameObject);
 			OneFeatures.AdeOneFeatures.Attach(gameObject);
+			Mobile.AdeTouchInput.Attach(gameObject);
 			ArcGameplayManager.Instance.OnMusicFinished.AddListener(Pause);
 			ResolutionDropdown.onValueChanged.AddListener((int value) =>
 			{
