@@ -26,6 +26,12 @@ namespace Arcade.Util.Shell
 		}
 		public static void OpenExplorer(string SelectPath)
 		{
+			// iOS/Android cannot start other processes; the folders are reachable from the Files app instead
+			if (Application.isMobilePlatform)
+			{
+				Debug.Log($"[OpenExplorer] not available on this platform: {SelectPath}");
+				return;
+			}
 			if (Application.platform == RuntimePlatform.WindowsEditor || Application.platform == RuntimePlatform.WindowsPlayer)
 			{
 				System.Diagnostics.Process.Start(SelectPath?.Replace("/", "\\"));

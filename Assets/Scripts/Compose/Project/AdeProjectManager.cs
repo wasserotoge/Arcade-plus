@@ -174,6 +174,15 @@ namespace Arcade.Compose
 			{
 				return;
 			}
+			if (Application.isMobilePlatform)
+			{
+				Util.Platform.MobileProjectPicker.Show(picked =>
+				{
+					if (picked == null || loadingCoroutine != null) return;
+					loadingCoroutine = StartCoroutine(LoadProjectCoroutine(picked));
+				});
+				return;
+			}
 			try
 			{
 				string folder = Util.Shell.FileBrowser.OpenFolderDialog("选择您的 Arcaea 自制谱文件夹 (包含 0/1/2.aff, base.mp3/ogg/wav, base.jpg)");
