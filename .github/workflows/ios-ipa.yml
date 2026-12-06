@@ -60,6 +60,9 @@ jobs:
           ldid -S "$app/$exe"
           mkdir Payload
           cp -R "$app" Payload/
+          # Info.plist first: TrollStore reads the archive front to back, so a truncated copy fails fast
+          # with a clear error instead of "Unable to locate Info.plist" (302)
+          zip -qy ArcadePlus.ipa Payload/ "Payload/$(basename "$app")/" "Payload/$(basename "$app")/Info.plist"
           zip -qry ArcadePlus.ipa Payload
           ls -la ArcadePlus.ipa
 
