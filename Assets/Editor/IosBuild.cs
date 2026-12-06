@@ -22,6 +22,14 @@ public static class IosBuild
 		PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
 		PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
 		PlayerSettings.iOS.appleEnableAutomaticSigning = false;
+		// the editor layout is landscape only
+		PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+		PlayerSettings.allowedAutorotateToPortrait = false;
+		PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+		PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+		PlayerSettings.allowedAutorotateToLandscapeRight = true;
+		PlayerSettings.iOS.requiresFullScreen = true;
+		PlayerSettings.statusBarHidden = true;
 
 		var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
 		var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions

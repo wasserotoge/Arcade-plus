@@ -369,6 +369,8 @@ namespace Arcade.Compose
 
 		public void SetResolution(string resolution, bool fullscreen)
 		{
+			// mobile screens always use their native resolution; forcing 16:9 stretches the image on a 4:3 iPad
+			if (Application.isMobilePlatform) return;
 			if (fullscreen)
 			{
 				Debug.Log($"[fullscreen]{Screen.currentResolution.width.ToString(CultureInfo.InvariantCulture)}x{Screen.currentResolution.height.ToString(CultureInfo.InvariantCulture)}");
@@ -541,6 +543,11 @@ namespace Arcade.Compose
 				}
 				ResolutionDropdown.interactable = !ArcadePreference.Fullscreen;
 				FullscreenToggle.SetIsOnWithoutNotify(ArcadePreference.Fullscreen);
+				if (Application.isMobilePlatform)
+				{
+					ResolutionDropdown.interactable = false;
+					FullscreenToggle.interactable = false;
+				}
 				Screen.fullScreen = ArcadePreference.Fullscreen;
 				SetResolution(ArcadePreference.ScreenResolution, ArcadePreference.Fullscreen);
 				bool targetFramerateHit = false;
