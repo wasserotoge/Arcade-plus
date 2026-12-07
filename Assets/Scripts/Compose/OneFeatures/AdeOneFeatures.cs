@@ -21,7 +21,6 @@ namespace Arcade.Compose.OneFeatures
 			host.AddComponent<RawDataEditor>();
 			host.AddComponent<VideoRenderer>();
 			host.AddComponent<FrPmIndicator>();
-			SceneScriptHost.InstallBundledScripts();
 			host.AddComponent<SceneScriptHost>();
 		}
 

@@ -74,3 +74,6 @@ crashlytics-build.properties
 ### macOS ###
 # General
 .DS_Store
+# third-party skin bundled into the iOS build by IosBuild -bundleSkin; not redistributed through git
+/Assets/StreamingAssets/Skin/
+/Assets/StreamingAssets/Skin.meta
