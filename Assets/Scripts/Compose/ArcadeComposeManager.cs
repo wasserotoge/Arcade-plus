@@ -387,7 +387,8 @@ namespace Arcade.Compose
 
 		public void SetResolution(string resolution, bool fullscreen)
 		{
-			// mobile screens always use their native resolution; forcing 16:9 stretches the image on a 4:3 iPad
+			// mobile screens always use their native size (forcing 16:9 stretches a 4:3 iPad);
+			// the 3D render resolution is set by OneGraphics through RuntimeGraphics.SetRenderHeight
 			if (Application.isMobilePlatform) return;
 			if (fullscreen)
 			{
@@ -409,7 +410,7 @@ namespace Arcade.Compose
 		}
 		public void SetTargetFramerate(int fps)
 		{
-			Application.targetFrameRate = fps;
+			Application.targetFrameRate = Arcade.Util.Platform.RuntimeGraphics.FrameRateFor(fps);
 		}
 
 		public void Play()

@@ -105,6 +105,10 @@ namespace Arcade.Gameplay
 		}
 
 		public bool EnablePlaybackSync = false;
+		// playback sync: drift up to this many seconds is corrected gradually; larger gaps snap
+		private const float MaxSmoothedSyncDelta = 0.15f;
+		// fraction of the drift corrected per second (8 = most of it within about a quarter second)
+		private const float SyncCorrectionRate = 8f;
 
 		private double lastDspTime = 0;
 		private double deltaDspTime = 0;
@@ -127,9 +131,19 @@ namespace Arcade.Gameplay
 						int numBuffers;
 						AudioSettings.GetDSPBufferSize(out bufferLength, out numBuffers);
 						float maxDelta = 2 * (float)bufferLength / (float)AudioSettings.outputSampleRate;
-						if (Mathf.Abs(delta) > maxDelta)
+						if (Mathf.Abs(delta) > Mathf.Max(MaxSmoothedSyncDelta, maxDelta))
 						{
+							// far off (seek, stall): jump to the audio
 							AudioTimingWithoutGlobalOffset = t;
+						}
+						else if (Mathf.Abs(delta) > maxDelta)
+						{
+							// slightly off: pull toward the audio over a few frames instead of jumping, so a coarse
+							// audio clock (iOS reports the position per mix buffer) does not make the notes stutter
+							// at most half a frame's worth per frame, so the chart never runs backwards
+							float limit = 0.5f * Time.deltaTime * playBackSpeed;
+							float correction = Mathf.Clamp(delta * Mathf.Clamp01(Time.unscaledDeltaTime * SyncCorrectionRate), -limit, limit);
+							AudioTimingWithoutGlobalOffset = AudioTimingWithoutGlobalOffset - correction;
 						}
 					}
 				}

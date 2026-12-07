@@ -31,6 +31,20 @@ public static class IosBuild
 		PlayerSettings.iOS.requiresFullScreen = true;
 		PlayerSettings.statusBarHidden = true;
 
+		// performance
+		// incremental GC spreads collections over several frames instead of one long stop (visible hitches)
+		PlayerSettings.gcIncremental = true;
+		PlayerSettings.SetIl2CppCompilerConfiguration(target, Il2CppCompilerConfiguration.Release);
+		PlayerSettings.SetIl2CppCodeGeneration(target, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSpeed);
+		// a full stack trace is captured for every Debug.Log; on device that is the most expensive part of logging
+		PlayerSettings.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
+		PlayerSettings.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
+		PlayerSettings.SetStackTraceLogType(LogType.Assert, StackTraceLogType.ScriptOnly);
+		PlayerSettings.SetStackTraceLogType(LogType.Error, StackTraceLogType.ScriptOnly);
+		PlayerSettings.SetStackTraceLogType(LogType.Exception, StackTraceLogType.ScriptOnly);
+		// the accelerometer is not used; by default it is polled 60 times a second
+		PlayerSettings.accelerometerFrequency = 0;
+
 		var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
 		var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
 		{

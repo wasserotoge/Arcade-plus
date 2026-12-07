@@ -84,25 +84,64 @@ namespace Arcade.Compose.OneFeatures
 		// next to the executable on desktop; in Documents (visible in the Files app) on iOS/Android
 		public static string GlobalFolder => Path.Combine(Util.Platform.AppFolders.UserDataRoot, "Scenecontrol");
 
-		// Mobile: the bundled default scripts (StreamingAssets/Scenecontrol) are copied to GlobalFolder once,
-		// when that folder does not exist yet. Deleting files there is respected; deleting the folder restores them.
+		// Mobile: keeps GlobalFolder in step with the default scripts bundled in StreamingAssets/Scenecontrol.
+		// A hidden manifest remembers the hash of every file as it was installed, so on each start:
+		// - a bundled file that was never installed is copied;
+		// - an installed file the user has not edited is updated when the bundled version changes;
+		// - files the user edited or deleted are left alone.
+		private const string BundledManifestName = ".bundled-manifest.json";
+
 		public static void InstallBundledScripts()
 		{
 			if (!Application.isMobilePlatform) return;
 			try
 			{
 				string source = Path.Combine(Application.streamingAssetsPath, "Scenecontrol");
-				if (Directory.Exists(GlobalFolder) || !Directory.Exists(source)) return;
+				if (!Directory.Exists(source)) return;
 				Directory.CreateDirectory(GlobalFolder);
+				string manifestPath = Path.Combine(GlobalFolder, BundledManifestName);
+				var manifest = new Dictionary<string, string>();
+				if (File.Exists(manifestPath))
+				{
+					manifest = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(System.IO.File.ReadAllText(manifestPath)) ?? manifest;
+				}
+				bool changed = false;
 				foreach (var file in Directory.GetFiles(source))
 				{
 					if (file.EndsWith(".meta")) continue;
-					File.Copy(file, Path.Combine(GlobalFolder, Path.GetFileName(file)), false);
+					string name = Path.GetFileName(file);
+					string target = Path.Combine(GlobalFolder, name);
+					string bundledHash = FileHash(file);
+					manifest.TryGetValue(name, out string installedHash);
+					bool install;
+					if (!System.IO.File.Exists(target)) install = installedHash == null; // deleted by the user: keep it deleted
+					else install = installedHash != null && installedHash != bundledHash && FileHash(target) == installedHash;
+					if (install)
+					{
+						System.IO.File.Copy(file, target, true);
+						manifest[name] = bundledHash;
+						changed = true;
+					}
+					else if (installedHash == null && System.IO.File.Exists(target) && FileHash(target) == bundledHash)
+					{
+						manifest[name] = bundledHash; // installed by an older build without a manifest
+						changed = true;
+					}
 				}
+				if (changed) System.IO.File.WriteAllText(manifestPath, Newtonsoft.Json.JsonConvert.SerializeObject(manifest));
 			}
 			catch (Exception ex)
 			{
 				Debug.LogWarning("[scenecontrol] copying bundled scripts failed: " + ex.Message);
+			}
+		}
+
+		private static string FileHash(string path)
+		{
+			using (var md5 = System.Security.Cryptography.MD5.Create())
+			using (var stream = System.IO.File.OpenRead(path))
+			{
+				return Convert.ToBase64String(md5.ComputeHash(stream));
 			}
 		}
 		public static string ProjectFolder => AdeProjectManager.Instance?.CurrentProjectFolder == null ? null : Path.Combine(AdeProjectManager.Instance.CurrentProjectFolder, "Scenecontrol");
@@ -218,9 +257,20 @@ namespace Arcade.Compose.OneFeatures
 				UpdateSceneInfo();
 				foreach (var script in scripts.Values)
 				{
-					int errorCount = errors.Count;
-					Guard(script, () => script.Update(t, events[script.Type]));
-					if (errors.Count > errorCount) AdeToast.Instance.Show("scenecontrol 脚本错误:\n" + errors.Last());
+					if (script.Failed) continue;
+					// runs every frame: call directly instead of through Guard, so no closure is allocated
+					try
+					{
+						script.Update(t, events[script.Type]);
+					}
+					catch (Exception ex)
+					{
+						script.Failed = true;
+						string message = $"{Path.GetFileName(script.File)}: {ExternalToolScripts.Describe(ex)}";
+						errors.Add(message);
+						Debug.LogWarning("[scenecontrol] " + message);
+						AdeToast.Instance.Show("scenecontrol 脚本错误:\n" + message);
+					}
 				}
 				UpdateLayerScale();
 			}

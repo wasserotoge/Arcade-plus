@@ -143,8 +143,20 @@ namespace Arcade.Compose.OneFeatures
 
 			OneUi.Heading(column, "画面");
 			row = OneUi.Row(column);
-			OneUi.RowLabel(row, "垂直同步 (VSync)");
-			new OneUi.Choice(row, OffOn, p.VSync ? 1 : 0, v => { p.VSync = v == 1; Save(); OneGraphics.Apply(); });
+			if (Application.isMobilePlatform)
+			{
+				// iOS/Android always sync to the display; offer the 3D render height instead
+				int[] heights = { 0, 1440, 1080, 900, 720 };
+				int heightIndex = Math.Max(0, Array.IndexOf(heights, p.MobileRenderHeight));
+				OneUi.RowLabel(row, "渲染分辨率");
+				new OneUi.Choice(row, new[] { "原生", "1440p", "1080p", "900p", "720p" }, heightIndex, v => { p.MobileRenderHeight = heights[v]; Save(); OneGraphics.Apply(); }, 84);
+				OneUi.Paragraph(column, "游戏画面以较低分辨率渲染再放大，界面文字保持原生分辨率。数值越低越流畅。");
+			}
+			else
+			{
+				OneUi.RowLabel(row, "垂直同步 (VSync)");
+				new OneUi.Choice(row, OffOn, p.VSync ? 1 : 0, v => { p.VSync = v == 1; Save(); OneGraphics.Apply(); });
+			}
 			row = OneUi.Row(column);
 			OneUi.RowLabel(row, "低延迟模式");
 			new OneUi.Choice(row, OffOn, p.LowLatency ? 1 : 0, v => { p.LowLatency = v == 1; Save(); OneGraphics.Apply(); });

@@ -41,7 +41,10 @@ namespace Arcade.Compose.OneFeatures
 		public MiddleDragMode MiddleDrag = MiddleDragMode.Timing;
 		public bool VSync = false;
 		public bool LowLatency = false;
-		public AntiAliasingMode AntiAliasing = AntiAliasingMode.Msaa4;
+		// MSAA 4x at a phone/tablet's native resolution costs too much; 2x there
+		public AntiAliasingMode AntiAliasing = Application.isMobilePlatform ? AntiAliasingMode.Msaa2 : AntiAliasingMode.Msaa4;
+		// iOS/Android: height the 3D view is rendered at (0 = native); see RuntimeGraphics.SetRenderHeight
+		public int MobileRenderHeight = 1080;
 		public bool PostProcessing = false;
 		public float BloomIntensity = 0.6f;
 		public FrPmIndicatorMode FrPmIndicator = FrPmIndicatorMode.Off;
@@ -94,13 +97,15 @@ namespace Arcade.Compose.OneFeatures
 		public static void Apply()
 		{
 			var p = OnePreferences.Current;
-			QualitySettings.vSyncCount = p.VSync ? 1 : 0;
+			// mobile platforms always sync to the display; the frame cap is Application.targetFrameRate
+			if (!Application.isMobilePlatform) QualitySettings.vSyncCount = p.VSync ? 1 : 0;
 			// one queued frame instead of the default two: input reaches the screen a frame earlier
 			QualitySettings.maxQueuedFrames = p.LowLatency ? 1 : 2;
 
 			int msaa = p.AntiAliasing == AntiAliasingMode.Msaa2 ? 2 : p.AntiAliasing == AntiAliasingMode.Msaa4 ? 4 : p.AntiAliasing == AntiAliasingMode.Msaa8 ? 8 : 1;
-			var asset = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+			var asset = Arcade.Util.Platform.RuntimeGraphics.PipelineAsset;
 			if (asset != null) asset.msaaSampleCount = msaa;
+			if (Application.isMobilePlatform) Arcade.Util.Platform.RuntimeGraphics.SetRenderHeight(p.MobileRenderHeight);
 
 			var postAa = p.AntiAliasing == AntiAliasingMode.Fxaa ? UnityEngine.Rendering.Universal.AntialiasingMode.FastApproximateAntialiasing
 				: p.AntiAliasing == AntiAliasingMode.Smaa ? UnityEngine.Rendering.Universal.AntialiasingMode.SubpixelMorphologicalAntiAliasing

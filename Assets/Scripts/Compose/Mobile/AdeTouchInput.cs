@@ -53,6 +53,12 @@ namespace Arcade.Compose.Mobile
 		private int multiStartVelocity;
 		private float scrollAccumulator;
 
+		// a velocity change rebuilds every arc mesh, so while pinching only the slider follows the fingers;
+		// the speed itself is applied a few times per second and once more when the fingers lift
+		private const float PinchApplySeconds = 0.2f;
+		private int pendingVelocity = -1;
+		private float lastVelocityApply;
+
 		private readonly List<ETouch> down = new List<ETouch>();
 
 		public static void Attach(GameObject host)
@@ -230,6 +236,7 @@ namespace Arcade.Compose.Mobile
 		{
 			if (down.Count == 0)
 			{
+				ApplyPendingVelocity();
 				if (!multiMoved && Time.unscaledTime - multiStartTime <= MultiTapSeconds)
 				{
 					if (maxFingers == 2) AdeTouchToolbar.TriggerHotkey("Undo");
@@ -268,7 +275,7 @@ namespace Arcade.Compose.Mobile
 					// 120 per notch, like a Windows wheel; the editor scrolls one grid step per notch
 					Send(notches * 120f);
 				}
-				else
+				else if (centroid != lastSentPosition)
 				{
 					Send(0);
 				}
@@ -277,12 +284,27 @@ namespace Arcade.Compose.Mobile
 			{
 				int velocity = Mathf.Clamp(Mathf.RoundToInt(multiStartVelocity * spread / multiStartDistance), 30, 195);
 				var manager = ArcadeComposeManager.Instance;
-				if (manager != null && manager.VelocitySlider != null && ArcTimingManager.Instance.SettingVelocity != velocity)
+				if (manager != null && manager.VelocitySlider != null && velocity != (pendingVelocity >= 0 ? pendingVelocity : ArcTimingManager.Instance.SettingVelocity))
 				{
-					manager.VelocitySlider.Value = velocity / 30f;
+					manager.VelocitySlider.SetValueWithoutNotify(velocity / 30f);
+					pendingVelocity = velocity;
 				}
+				if (pendingVelocity >= 0 && Time.unscaledTime - lastVelocityApply >= PinchApplySeconds) ApplyPendingVelocity();
 			}
 			lastCentroid = centroid;
+		}
+
+		private void ApplyPendingVelocity()
+		{
+			if (pendingVelocity < 0) return;
+			int velocity = pendingVelocity;
+			pendingVelocity = -1;
+			lastVelocityApply = Time.unscaledTime;
+			var manager = ArcadeComposeManager.Instance;
+			if (manager != null && manager.VelocitySlider != null && ArcTimingManager.Instance.SettingVelocity != velocity)
+			{
+				manager.VelocitySlider.Value = velocity / 30f;
+			}
 		}
 
 		private Vector2 Centroid()
