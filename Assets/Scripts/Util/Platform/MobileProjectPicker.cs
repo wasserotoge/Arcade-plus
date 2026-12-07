@@ -6,26 +6,39 @@ using UnityEngine.UI;
 
 namespace Arcade.Util.Platform
 {
-	// iOS/Android have no folder dialog. Lists the chart folders in the app's Documents folder
-	// (put there with the Files app) and lets the user pick one.
+	// iOS/Android have no folder dialog. Lists entries of the app's Documents folder (put there with the
+	// Files app) and lets the user pick one: chart folders for 打开, skin folders/zips for 导入皮肤.
 	public static class MobileProjectPicker
 	{
 		private static GameObject root;
 
+		// folders the app itself keeps in Documents
+		public static readonly string[] AppFolderNames = { "Skin", "Background", "Scenecontrol", "Tools", "Inbox" };
+
+		public static bool IsAppFolder(string path)
+		{
+			string name = Path.GetFileName(path);
+			return name.StartsWith(".") || AppFolderNames.Contains(name);
+		}
+
 		public static void Show(Action<string> onPicked)
 		{
-			Close();
 			string documents = AppFolders.UserDataRoot;
 			var folders = Directory.Exists(documents)
 				? Directory.GetDirectories(documents)
-					.Where(d =>
-					{
-						string name = Path.GetFileName(d);
-						return !name.StartsWith(".") && name != "Skin" && name != "Background" && name != "Inbox";
-					})
+					.Where(d => !IsAppFolder(d) && !SkinPackage.IsSkinFolder(d))
 					.OrderBy(d => Path.GetFileName(d), StringComparer.OrdinalIgnoreCase)
 					.ToList()
 				: new System.Collections.Generic.List<string>();
+			ShowList("选择谱面文件夹",
+				"在「文件」App 中打开「我的 iPad › Arcade-plus」，把谱面文件夹（含 0/1/2.aff、base.ogg/mp3/wav、base.jpg）放进去。",
+				folders, "（没有找到文件夹）", onPicked);
+		}
+
+		// entries are shown by file name; onPicked gets the full path, or null when cancelled
+		public static void ShowList(string titleText, string hintText, System.Collections.Generic.IList<string> folders, string emptyText, Action<string> onPicked)
+		{
+			Close();
 
 			Font font = UnityEngine.Object.FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None)
 				.Select(t => t.font).FirstOrDefault(f => f != null)
@@ -47,12 +60,10 @@ namespace Arcade.Util.Platform
 			var panel = Box(dim.transform, new Color(0.2f, 0.17f, 0.27f, 1f));
 			Stretch(panel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-330, -280), new Vector2(330, 280));
 
-			var title = Label(panel.transform, font, "选择谱面文件夹", 26, TextAnchor.MiddleCenter);
+			var title = Label(panel.transform, font, titleText, 26, TextAnchor.MiddleCenter);
 			Stretch(title.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(16, -56), new Vector2(-16, -12));
 
-			var hint = Label(panel.transform, font,
-				"在「文件」App 中打开「我的 iPad › Arcade-plus」，把谱面文件夹（含 0/1/2.aff、base.ogg/mp3/wav、base.jpg）放进去。",
-				16, TextAnchor.UpperLeft);
+			var hint = Label(panel.transform, font, hintText, 16, TextAnchor.UpperLeft);
 			hint.color = new Color(1, 1, 1, 0.75f);
 			Stretch(hint.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(20, -110), new Vector2(-20, -60));
 
@@ -80,7 +91,7 @@ namespace Arcade.Util.Platform
 
 			if (folders.Count == 0)
 			{
-				var empty = Label(content, font, "（没有找到文件夹）", 18, TextAnchor.MiddleCenter);
+				var empty = Label(content, font, emptyText, 18, TextAnchor.MiddleCenter);
 				empty.gameObject.AddComponent<LayoutElement>().preferredHeight = 60;
 			}
 			foreach (var folder in folders)

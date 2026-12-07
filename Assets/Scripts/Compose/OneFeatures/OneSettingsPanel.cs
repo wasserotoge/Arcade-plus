@@ -125,6 +125,71 @@ namespace Arcade.Compose.OneFeatures
 
 		private static void Save() => OnePreferences.Save();
 
+		// ---- skin import
+
+		private static void ImportSkin()
+		{
+			string skinFolder = AdeSkinHost.Instance.SkinFolderPath;
+			if (Application.isMobilePlatform)
+			{
+				string documents = Util.Platform.AppFolders.UserDataRoot;
+				var candidates = Util.Platform.SkinPackage.FindCandidates(
+					new[] { documents, Path.Combine(documents, "Inbox") },
+					Util.Platform.MobileProjectPicker.IsAppFolder);
+				Util.Platform.MobileProjectPicker.ShowList("导入皮肤",
+					"列出「我的 iPad › Arcade-plus」里的皮肤文件夹和 .zip。选择后会替换当前皮肤。",
+					candidates, "（没有找到皮肤：请先用「文件」App 放入皮肤文件夹或 .zip）",
+					picked => { if (picked != null) DoImportSkin(picked, skinFolder); });
+				return;
+			}
+			string folder = Util.Shell.FileBrowser.OpenFolderDialog("选择 Arcade-plus 皮肤文件夹（含 Arcade-editor-skin.json、Playfield、UI、Sound）");
+			if (folder != null) DoImportSkin(folder, skinFolder);
+		}
+
+		private static void DoImportSkin(string source, string skinFolder)
+		{
+			if (Path.GetFullPath(source).TrimEnd('/', '\\') == Path.GetFullPath(skinFolder).TrimEnd('/', '\\'))
+			{
+				ShowMessage("这已经是当前使用的皮肤文件夹");
+				return;
+			}
+			try
+			{
+				Util.Platform.SkinPackage.Import(source, skinFolder);
+			}
+			catch (Exception ex)
+			{
+				Debug.LogWarning("[skin] import failed: " + ex);
+				ShowMessage("导入失败：" + ex.Message);
+				return;
+			}
+			ReloadSkin();
+			AdeToast.Instance.Show("已导入皮肤：" + Path.GetFileNameWithoutExtension(source));
+		}
+
+		private static void RemoveSkin()
+		{
+			try
+			{
+				Util.Platform.SkinPackage.RemoveSkin(AdeSkinHost.Instance.SkinFolderPath);
+			}
+			catch (Exception ex)
+			{
+				Debug.LogWarning("[skin] remove failed: " + ex);
+				ShowMessage("操作失败：" + ex.Message);
+				return;
+			}
+			ReloadSkin();
+			AdeToast.Instance.Show("已恢复内置皮肤");
+		}
+
+		private static void ReloadSkin()
+		{
+			// the stock skin dialog also refreshes its theme/option lists
+			if (Arcade.Compose.Dialog.AdeSkinDialogContent.Instance != null) Arcade.Compose.Dialog.AdeSkinDialogContent.Instance.ReloadSkinFolder();
+			else AdeSkinHost.Instance.LoadSkinDatas();
+		}
+
 		// ---- 通用
 
 		private void BuildGeneral(RectTransform column)
@@ -167,6 +232,14 @@ namespace Arcade.Compose.OneFeatures
 			OneUi.RowLabel(row, "后处理 (Bloom)");
 			new OneUi.Choice(row, OffOn, p.PostProcessing ? 1 : 0, v => { p.PostProcessing = v == 1; Save(); OneGraphics.Apply(); });
 			OneUi.RowSlider(row, 0, 3, p.BloomIntensity, v => OneUi.F(v), v => { p.BloomIntensity = v; Save(); OneGraphics.Apply(); }, 180);
+
+			OneUi.Heading(column, "皮肤");
+			row = OneUi.Row(column);
+			OneUi.RowButton(row, "导入皮肤…", ImportSkin, 130, true);
+			OneUi.RowButton(row, "恢复内置皮肤", RemoveSkin, 130);
+			OneUi.Paragraph(column, Application.isMobilePlatform
+				? "把皮肤文件夹或 .zip（Arcade-plus 外部皮肤格式：Arcade-editor-skin.json、Playfield、UI、Sound）放进「文件」App 的「我的 iPad › Arcade-plus」，再点「导入皮肤」。会替换当前皮肤；被替换的皮肤保留为隐藏的 .Skin.previous，直到下次导入。"
+				: "选择一个 Arcade-plus 外部皮肤文件夹（含 Arcade-editor-skin.json、Playfield、UI、Sound），复制到程序目录的 Skin。会替换当前皮肤；被替换的皮肤保留为 .Skin.previous，直到下次导入。");
 
 			OneUi.Heading(column, "游玩界面");
 			row = OneUi.Row(column);

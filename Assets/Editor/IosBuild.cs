@@ -15,20 +15,6 @@ public static class IosBuild
 		int i = Array.IndexOf(args, "-iosOutput");
 		string output = i >= 0 && i + 1 < args.Length ? args[i + 1] : "Build/iOS";
 
-		// -bundleSkin <folder>: ship that Skin folder (Arcade-plus external skin layout) as the default skin.
-		// It goes to StreamingAssets/Skin, which is not in git (third-party skin assets); BundledContent
-		// installs it into Documents/Skin on the device. Without the argument the previous copy is kept.
-		int skinArg = Array.IndexOf(args, "-bundleSkin");
-		if (skinArg >= 0 && skinArg + 1 < args.Length)
-		{
-			const string skinTarget = "Assets/StreamingAssets/Skin";
-			FileUtil.DeleteFileOrDirectory(skinTarget);
-			FileUtil.DeleteFileOrDirectory(skinTarget + ".meta");
-			FileUtil.CopyFileOrDirectory(args[skinArg + 1], skinTarget);
-			AssetDatabase.Refresh();
-			Debug.Log($"[IosBuild] bundled skin from {args[skinArg + 1]}");
-		}
-
 		var target = NamedBuildTarget.iOS;
 		PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
 		PlayerSettings.SetApplicationIdentifier(target, "com.arcadeplus.arcadeplus");

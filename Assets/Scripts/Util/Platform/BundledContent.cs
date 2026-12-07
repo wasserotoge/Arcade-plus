@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Arcade.Util.Platform
 {
-	// iOS/Android: user folders (Skin/, Scenecontrol/) live in Documents, but the app ships default content in
+	// iOS/Android: user folders (Scenecontrol/) live in Documents, but the app ships default content in
 	// StreamingAssets/<folder>. This keeps the Documents copy in step with the bundled one:
 	// - a bundled file that was never installed is copied;
 	// - an installed file the user has not changed is updated when the bundled file changes;
@@ -15,7 +15,8 @@ namespace Arcade.Util.Platform
 	// so an unchanged build skips the work entirely.
 	public static class BundledContent
 	{
-		public static readonly string[] Folders = { "Skin", "Scenecontrol" };
+		// skins are not bundled (third-party assets); users import them from the One panel (SkinPackage)
+		public static readonly string[] Folders = { "Scenecontrol" };
 		private const string ManifestName = ".bundled-manifest.json";
 
 		private class Manifest
