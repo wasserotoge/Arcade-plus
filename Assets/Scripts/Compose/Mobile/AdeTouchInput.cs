@@ -224,7 +224,9 @@ namespace Arcade.Compose.Mobile
 		{
 			if (down.Count == 0)
 			{
-				if (!multiMoved && Time.unscaledTime - multiStartTime <= MultiTapSeconds)
+				// no undo / redo while playing in player mode
+				bool editing = ArcadeComposeManager.Instance == null || ArcadeComposeManager.Instance.IsEditorMode;
+				if (editing && !multiMoved && Time.unscaledTime - multiStartTime <= MultiTapSeconds)
 				{
 					if (maxFingers == 2) AdeTouchToolbar.TriggerHotkey("Undo");
 					else if (maxFingers == 3) AdeTouchToolbar.TriggerHotkey("Redo");

@@ -292,7 +292,8 @@ namespace Arcade.Compose
 					timing = AdeGridManager.Instance.AttachScroll(timing, -1);
 				}
 			}
-			else if (Mouse.current.scroll.ReadValue().y != 0 && AdeGameplayContentInputHandler.InputActive)
+			// not in player mode (the play button at the top left): a stray wheel / two-finger drag would seek mid-play
+			else if (IsEditorMode && Mouse.current.scroll.ReadValue().y != 0 && AdeGameplayContentInputHandler.InputActive)
 			{
 				CheckScrollingOperation(null, 0f, 0f);
 				// scroll sensitivity: wheel notches (Windows reports 120 per notch) times the multiplier, one grid step per whole unit

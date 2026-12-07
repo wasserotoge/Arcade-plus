@@ -24,7 +24,8 @@ namespace Arcade.Compose.OneFeatures
 		public class JudgeConfig
 		{
 			public bool enabled = true;
-			public float size = 0.075f;   // label height as a fraction of the gameplay view height
+			public float width = 0.4f;    // label size as a fraction of a lane's width where it appears (Arcaea-like)
+			public float size = 0.075f;   // used only when width <= 0: label size as a fraction of the view height
 			public float life = 1.0f;     // seconds
 			public float fadeEnd = 0.72f; // alpha 1 -> 0 over this fraction of the life
 			public float speed = 2.0f;    // rise speed (world units per second at the start)
@@ -161,7 +162,7 @@ namespace Arcade.Compose.OneFeatures
 			{
 				label.Word.text = Words[index];
 				label.Word.color = WordColors[index];
-				label.Word.fontSize = Mathf.Max(8, Mathf.RoundToInt(side * 0.62f));
+				label.Word.fontSize = Mathf.Max(8, Mathf.RoundToInt(side * 0.3f));
 			}
 			bool timing = OnePreferences.Current.JudgeEarlyLate && result == JudgeResult.Far && offset != 0;
 			label.Timing.gameObject.SetActive(timing);
@@ -169,7 +170,7 @@ namespace Arcade.Compose.OneFeatures
 			{
 				label.Timing.text = offset < 0 ? "EARLY" : "LATE";
 				label.Timing.color = offset < 0 ? EarlyColor : LateColor;
-				label.Timing.fontSize = Mathf.Max(7, Mathf.RoundToInt(side * 0.36f));
+				label.Timing.fontSize = Mathf.Max(7, Mathf.RoundToInt(side * 0.16f));
 			}
 			Place(label);
 		}
@@ -200,8 +201,8 @@ namespace Arcade.Compose.OneFeatures
 			image.preserveAspect = false; // YutMOD's particle quads are square; the texture is stretched onto them
 			var label = new Label { Rect = rect, Image = image };
 			label.Word = MakeText(rect, Vector2.zero, Vector2.one);
-			// EARLY / LATE above the word, Arcaea style
-			label.Timing = MakeText(rect, new Vector2(0, 1), new Vector2(1, 1.6f));
+			// EARLY / LATE just above the word, Arcaea style (the word sits in the middle band of the square)
+			label.Timing = MakeText(rect, new Vector2(0, 0.62f), new Vector2(1, 0.82f));
 			labels.Add(label);
 			return label;
 		}
@@ -240,34 +241,50 @@ namespace Arcade.Compose.OneFeatures
 			}
 		}
 
-		// label height in the layer's units for a point in the gameplay world
+		private const float LaneWidth = 4.25f; // world units between lane centres
+
+		// Position and side of a label for a point in the gameplay world, in the layer's units.
+		// The side follows the projected lane width there, so the label keeps its size relative to the lanes
+		// whatever the camera, screen or render resolution.
+		private bool Measure(Vector3 world, out Vector2 local, out float side)
+		{
+			side = 0;
+			local = Vector2.zero;
+			Vector3 screen = gameplayCamera.WorldToScreenPoint(world);
+			if (screen.z <= 0) return false;
+			Camera uiCamera = hostCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : hostCanvas.worldCamera;
+			if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen, uiCamera, out local)) return false;
+			Vector2 a, b;
+			bool ok;
+			if (config.width > 0)
+			{
+				Vector3 half = new Vector3(LaneWidth / 2, 0, 0);
+				ok = RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, gameplayCamera.WorldToScreenPoint(world - half), uiCamera, out a)
+					& RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, gameplayCamera.WorldToScreenPoint(world + half), uiCamera, out b);
+				side = Mathf.Abs(b.x - a.x) * config.width;
+			}
+			else
+			{
+				a = local;
+				ok = RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen + new Vector3(0, config.size * gameplayCamera.pixelHeight, 0), uiCamera, out b);
+				side = b.y - a.y;
+			}
+			return ok && side > 1;
+		}
+
 		private float LocalHeight(Vector3 world)
 		{
-			Vector3 screen = gameplayCamera.WorldToScreenPoint(world);
-			Camera uiCamera = hostCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : hostCanvas.worldCamera;
-			float pixels = config.size * gameplayCamera.pixelHeight;
-			if (RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen, uiCamera, out Vector2 bottom)
-				&& RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen + new Vector3(0, pixels, 0), uiCamera, out Vector2 top))
-			{
-				return Mathf.Max(1, top.y - bottom.y);
-			}
-			return 40;
+			return Measure(world, out _, out float side) ? side : 40;
 		}
 
 		private void Place(Label label)
 		{
-			Vector3 screen = gameplayCamera.WorldToScreenPoint(label.World);
-			Camera uiCamera = hostCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : hostCanvas.worldCamera;
-			float pixels = config.size * gameplayCamera.pixelHeight;
-			if (screen.z <= 0
-				|| !RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen, uiCamera, out Vector2 local)
-				|| !RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen + new Vector3(0, pixels, 0), uiCamera, out Vector2 top))
+			if (!Measure(label.World, out Vector2 local, out float side))
 			{
 				label.Rect.gameObject.SetActive(false);
 				return;
 			}
 			if (!label.Rect.gameObject.activeSelf) label.Rect.gameObject.SetActive(true);
-			float side = top.y - local.y;
 			label.Rect.anchoredPosition = local;
 			label.Rect.sizeDelta = new Vector2(side, side);
 			label.Image.enabled = label.UsesImage;
