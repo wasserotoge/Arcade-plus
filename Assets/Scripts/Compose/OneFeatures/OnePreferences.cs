@@ -8,6 +8,7 @@ namespace Arcade.Compose.OneFeatures
 {
 	public enum MiddleDragMode { Off, Timing, Position }
 	public enum FrPmIndicatorMode { Off, Top, Combo }
+	public enum JudgeDisplayMode { Off, Text, Skin }
 	public enum AntiAliasingMode { Off, Msaa2, Msaa4, Msaa8, Fxaa, Smaa }
 
 	[Serializable]
@@ -48,6 +49,9 @@ namespace Arcade.Compose.OneFeatures
 		public bool PostProcessing = false;
 		public float BloomIntensity = 0.6f;
 		public FrPmIndicatorMode FrPmIndicator = FrPmIndicatorMode.Off;
+		// Skin: the skin's Playfield/Judge images, text where the skin has none
+		public JudgeDisplayMode JudgeDisplay = JudgeDisplayMode.Skin;
+		public bool JudgeEarlyLate = true;
 		public ArcColorSettings ArcColors = new ArcColorSettings();
 		public VideoRenderSettings Render = new VideoRenderSettings();
 		public bool SceneControlScripts = true;

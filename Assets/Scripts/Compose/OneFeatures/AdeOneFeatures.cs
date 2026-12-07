@@ -21,6 +21,8 @@ namespace Arcade.Compose.OneFeatures
 			host.AddComponent<RawDataEditor>();
 			host.AddComponent<VideoRenderer>();
 			host.AddComponent<FrPmIndicator>();
+			host.AddComponent<Arcade.Gameplay.Judge.ArcAutoJudge>();
+			host.AddComponent<JudgeDisplay>();
 			host.AddComponent<SceneScriptHost>();
 		}
 

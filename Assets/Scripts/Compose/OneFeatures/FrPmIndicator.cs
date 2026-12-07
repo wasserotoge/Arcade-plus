@@ -1,13 +1,13 @@
 using Arcade.Gameplay;
+using Arcade.Gameplay.Judge;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Arcade.Compose.OneFeatures
 {
-	// FR / PM 指示灯: shows whether the play is still a Pure Memory / Full Recall.
-	// Arcade-plus has no player-input judging (every note counts as PURE), so while notes have been
-	// passed the state is always PM. "Top" shows a label at the top of the gameplay HUD,
-	// "Combo" tints the combo number.
+	// FR / PM 指示灯: shows whether the play is still a Pure Memory / Full Recall, from the ArcJudgement
+	// counts. With auto play every note is PURE, so it stays PM; a playtest source with real judging can
+	// break it. "Top" shows a label at the top of the gameplay HUD, "Combo" tints the combo number.
 	public class FrPmIndicator : MonoBehaviour
 	{
 		public static readonly Color PmColor = new Color(0.62f, 0.86f, 1f, 1f);
@@ -25,8 +25,9 @@ namespace Arcade.Compose.OneFeatures
 			if (score == null || score.ComboText == null) return;
 			combo = score.ComboText;
 			var mode = OnePreferences.Current.FrPmIndicator;
-			bool active = ArcGameplayManager.Instance.IsLoaded && !string.IsNullOrEmpty(combo.text);
-			bool pm = true; // no misses are possible in Arcade-plus
+			// after a LOST there is nothing left to indicate
+			bool active = ArcGameplayManager.Instance.IsLoaded && !string.IsNullOrEmpty(combo.text) && ArcJudgement.IsFullRecall;
+			bool pm = ArcJudgement.IsPureMemory;
 
 			// combo tint
 			if (mode == FrPmIndicatorMode.Combo && active)

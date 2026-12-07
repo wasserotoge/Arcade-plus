@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Arcade.Gameplay;
 using Arcade.Util.Platform;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -20,7 +19,6 @@ namespace Arcade.Compose.Mobile
 	//   hold still 0.45 s   -> right button held at that point (marking menu: slide to an item, lift to pick)
 	// Two fingers:
 	//   drag up/down        -> mouse wheel (scrolls the chart time; finger down = forward)
-	//   pinch               -> note speed (velocity)
 	//   quick tap           -> undo
 	// Three fingers, quick tap -> redo
 	//
@@ -33,7 +31,7 @@ namespace Arcade.Compose.Mobile
 		private const float MultiTapSeconds = 0.35f;
 
 		private enum Mode { None, Pending, LeftDrag, RightHold, Multi }
-		private enum MultiKind { Undecided, Scroll, Pinch }
+		private enum MultiKind { Undecided, Scroll }
 
 		private Mode mode = Mode.None;
 		private int primaryId;
@@ -49,15 +47,7 @@ namespace Arcade.Compose.Mobile
 		private float multiStartTime;
 		private bool multiMoved;
 		private Vector2 multiStartCentroid, lastCentroid;
-		private float multiStartDistance;
-		private int multiStartVelocity;
 		private float scrollAccumulator;
-
-		// a velocity change rebuilds every arc mesh, so while pinching only the slider follows the fingers;
-		// the speed itself is applied a few times per second and once more when the fingers lift
-		private const float PinchApplySeconds = 0.2f;
-		private int pendingVelocity = -1;
-		private float lastVelocityApply;
 
 		private readonly List<ETouch> down = new List<ETouch>();
 
@@ -225,8 +215,6 @@ namespace Arcade.Compose.Mobile
 			multiStartTime = Time.unscaledTime;
 			multiMoved = false;
 			multiStartCentroid = lastCentroid = Centroid();
-			multiStartDistance = Spread();
-			multiStartVelocity = ArcTimingManager.Instance != null ? ArcTimingManager.Instance.SettingVelocity : 30;
 			scrollAccumulator = 0;
 			mousePosition = multiStartCentroid;
 			Send(0);
@@ -236,7 +224,6 @@ namespace Arcade.Compose.Mobile
 		{
 			if (down.Count == 0)
 			{
-				ApplyPendingVelocity();
 				if (!multiMoved && Time.unscaledTime - multiStartTime <= MultiTapSeconds)
 				{
 					if (maxFingers == 2) AdeTouchToolbar.TriggerHotkey("Undo");
@@ -249,19 +236,11 @@ namespace Arcade.Compose.Mobile
 			if (down.Count < 2) return; // one finger lifted: wait until all are up
 
 			Vector2 centroid = Centroid();
-			float spread = Spread();
-			if (multiKind == MultiKind.Undecided)
+			if (multiKind == MultiKind.Undecided && (centroid - multiStartCentroid).magnitude > DragThreshold)
 			{
-				float moved = (centroid - multiStartCentroid).magnitude;
-				float pinched = Mathf.Abs(spread - multiStartDistance);
-				if (moved > DragThreshold || pinched > DragThreshold)
-				{
-					multiMoved = true;
-					// pinch only with exactly two fingers; reset the start values so nothing jumps
-					multiKind = (down.Count == 2 && pinched > moved) ? MultiKind.Pinch : MultiKind.Scroll;
-					multiStartDistance = spread;
-					lastCentroid = centroid;
-				}
+				multiMoved = true;
+				multiKind = MultiKind.Scroll;
+				lastCentroid = centroid; // start scrolling from here so nothing jumps
 			}
 
 			if (multiKind == MultiKind.Scroll)
@@ -280,31 +259,7 @@ namespace Arcade.Compose.Mobile
 					Send(0);
 				}
 			}
-			else if (multiKind == MultiKind.Pinch && multiStartDistance > 1f)
-			{
-				int velocity = Mathf.Clamp(Mathf.RoundToInt(multiStartVelocity * spread / multiStartDistance), 30, 195);
-				var manager = ArcadeComposeManager.Instance;
-				if (manager != null && manager.VelocitySlider != null && velocity != (pendingVelocity >= 0 ? pendingVelocity : ArcTimingManager.Instance.SettingVelocity))
-				{
-					manager.VelocitySlider.SetValueWithoutNotify(velocity / 30f);
-					pendingVelocity = velocity;
-				}
-				if (pendingVelocity >= 0 && Time.unscaledTime - lastVelocityApply >= PinchApplySeconds) ApplyPendingVelocity();
-			}
 			lastCentroid = centroid;
-		}
-
-		private void ApplyPendingVelocity()
-		{
-			if (pendingVelocity < 0) return;
-			int velocity = pendingVelocity;
-			pendingVelocity = -1;
-			lastVelocityApply = Time.unscaledTime;
-			var manager = ArcadeComposeManager.Instance;
-			if (manager != null && manager.VelocitySlider != null && ArcTimingManager.Instance.SettingVelocity != velocity)
-			{
-				manager.VelocitySlider.Value = velocity / 30f;
-			}
 		}
 
 		private Vector2 Centroid()
@@ -312,12 +267,6 @@ namespace Arcade.Compose.Mobile
 			Vector2 sum = Vector2.zero;
 			foreach (var touch in down) sum += touch.screenPosition;
 			return down.Count > 0 ? sum / down.Count : Vector2.zero;
-		}
-
-		private float Spread()
-		{
-			if (down.Count < 2) return 0;
-			return (down[0].screenPosition - down[1].screenPosition).magnitude;
 		}
 
 		private void ReleaseButtons()

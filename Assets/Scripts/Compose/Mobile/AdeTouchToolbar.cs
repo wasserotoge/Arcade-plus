@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Arcade.Compose.OneFeatures;
 using Arcade.Util.Platform;
 using UnityEngine;
@@ -11,27 +12,25 @@ using UnityEngine.UI;
 
 namespace Arcade.Compose.Mobile
 {
-	// Collapsible button strip for iPad/Android. Each button presses the hotkey of an editor action on the
-	// placeholder keyboard (using the current, possibly rebound, binding), so it behaves exactly like the
-	// keyboard shortcut. 多选 / 范围 hold Ctrl / Shift down until tapped again.
+	// Tool buttons for iPad/Android, in the editor's right bar below its own buttons (same width, one column,
+	// scrollable, collapsible). Each button presses the hotkey of an editor action on the placeholder keyboard
+	// (using the current, possibly rebound, binding), so it behaves exactly like the keyboard shortcut.
+	// 多选 / 范围 hold Ctrl / Shift down until tapped again.
 	public class AdeTouchToolbar : MonoBehaviour
 	{
 		public static AdeTouchToolbar Instance { get; private set; }
 
-		private const string SidePref = "ArcadeTouchToolbar_Left";
 		private const string OpenPref = "ArcadeTouchToolbar_Open";
-		private const float ButtonWidth = 66, ButtonHeight = 31, Gap = 3;
+		private const float ButtonHeight = 30, Gap = 4, HandleHeight = 30;
 
 		private static readonly HashSet<Key> sticky = new HashSet<Key>();
 		private int pressing;
 
 		private GameObject root;
-		private RectTransform strip;
-		private RectTransform panel;
-		private Button handle;
-		private bool onLeft;
+		private LayoutElement rootLayout;
+		private RectTransform scrollArea;
+		private Text handleText;
 		private bool open;
-		private float fullHeight;
 		private readonly Dictionary<Key, Image> stickyImages = new Dictionary<Key, Image>();
 
 		private struct Entry
@@ -48,73 +47,96 @@ namespace Arcade.Compose.Mobile
 		private void Awake()
 		{
 			Instance = this;
-			onLeft = PlayerPrefs.GetInt(SidePref, 0) == 1;
 			open = PlayerPrefs.GetInt(OpenPref, 1) == 1;
 		}
 
-		private void Start()
+		private IEnumerator Start()
 		{
+			// a frame later, so the "One" button (added in another Start) is already in the bar above us
+			yield return null;
 			Build();
+		}
+
+		private static Entry[] Entries() => new Entry[]
+		{
+			Hotkey("播放/暂停", "Play Or Pause"), Hotkey("保存", "Save"),
+			Hotkey("撤销", "Undo"), Hotkey("重做", "Redo"),
+			Hotkey("复制", "Copy"), Hotkey("剪切", "Cut"),
+			Hotkey("删除", "Delete"), Hotkey("镜像", "Mirror"),
+			Sticky("多选", UnityEngine.InputSystem.Key.LeftCtrl), Sticky("范围", UnityEngine.InputSystem.Key.LeftShift),
+			Hotkey("点立得", "Toggle Click To Create"), KeyEntry("取消", UnityEngine.InputSystem.Key.Escape),
+			Hotkey("空", "Click To Create Idle"), Hotkey("Tap", "Click To Create Tap"),
+			Hotkey("Hold", "Click To Create Hold"), Hotkey("Arc", "Click To Create Arc"),
+			Hotkey("ArcTap", "Click To Create Arctap"), Hotkey("单ArcTap", "Click To Create Single Arctap"),
+			Hotkey("黑线", "Click To Create Arc Void"), Hotkey("颜色", "Click To Create Arc Color"),
+			Hotkey("曲线", "Click To Create Arc Curve Type"), Hotkey("网格", "Toggle Grid"),
+			Hotkey("上一拍", "Scroll To Previous Beat"), Hotkey("下一拍", "Scroll To Next Beat"),
+			Hotkey("上一小节", "Scroll To Previous Measure"), Hotkey("下一小节", "Scroll To Next Measure"),
+			Hotkey("原始数据", "Raw Data Edit"), Hotkey("外置工具", "External Tools"),
+			Hotkey("跳到选中", "Jump To Selection"), new Entry { Label = "One 设置", OnClick = () => OneSettingsPanel.Instance?.Toggle() },
+		};
+
+		// The right bar's button column ("View", a VerticalLayoutGroup holding Timing/Skin/.../Hotkeys) and the
+		// width of its buttons.
+		private static Transform FindRightBarColumn(out float width)
+		{
+			width = 60;
+			var template = FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+				.FirstOrDefault(b => b.name == "Hotkeys" && b.transform.parent != null && b.transform.parent.Find("Check") != null);
+			if (template == null) return null;
+			var element = template.GetComponent<LayoutElement>();
+			if (element != null && element.preferredWidth > 0) width = element.preferredWidth;
+			else width = ((RectTransform)template.transform).rect.width;
+			return template.transform.parent;
 		}
 
 		private void Build()
 		{
 			if (root != null) Destroy(root);
 			stickyImages.Clear();
-			// below the One panel (510) and the raw data editor (520) so their dialogs cover the strip
-			root = OneUi.Canvas("TouchToolbarCanvas", transform, 505);
 
-			var entries = new Entry[]
+			var column = FindRightBarColumn(out float width);
+			RectTransform rect;
+			if (column != null && column.GetComponent<VerticalLayoutGroup>() != null)
 			{
-				Hotkey("播放/暂停", "Play Or Pause"), Hotkey("保存", "Save"),
-				Hotkey("撤销", "Undo"), Hotkey("重做", "Redo"),
-				Hotkey("复制", "Copy"), Hotkey("剪切", "Cut"),
-				Hotkey("删除", "Delete"), Hotkey("镜像", "Mirror"),
-				Sticky("多选", UnityEngine.InputSystem.Key.LeftCtrl), Sticky("范围", UnityEngine.InputSystem.Key.LeftShift),
-				Hotkey("点立得", "Toggle Click To Create"), KeyEntry("取消", UnityEngine.InputSystem.Key.Escape),
-				Hotkey("空", "Click To Create Idle"), Hotkey("Tap", "Click To Create Tap"),
-				Hotkey("Hold", "Click To Create Hold"), Hotkey("Arc", "Click To Create Arc"),
-				Hotkey("ArcTap", "Click To Create Arctap"), Hotkey("单ArcTap", "Click To Create Single Arctap"),
-				Hotkey("黑线", "Click To Create Arc Void"), Hotkey("颜色", "Click To Create Arc Color"),
-				Hotkey("曲线", "Click To Create Arc Curve Type"), Hotkey("网格", "Toggle Grid"),
-				Hotkey("上一拍", "Scroll To Previous Beat"), Hotkey("下一拍", "Scroll To Next Beat"),
-				Hotkey("上一小节", "Scroll To Previous Measure"), Hotkey("下一小节", "Scroll To Next Measure"),
-				Hotkey("原始数据", "Raw Data Edit"), Hotkey("外置工具", "External Tools"),
-				Hotkey("跳到选中", "Jump To Selection"), new Entry { Label = "One 设置", OnClick = () => OneSettingsPanel.Instance?.Toggle() },
-			};
-
-			int rows = (entries.Length + 1) / 2;
-			float width = ButtonWidth * 2 + Gap * 3;
-			float panelHeight = rows * (ButtonHeight + Gap) + Gap + ButtonHeight + Gap; // + the side switch row
-			float handleHeight = 40;
-
-			Vector2 anchor = onLeft ? new Vector2(0, 0.5f) : new Vector2(1, 0.5f);
-			strip = OneUi.Rect("Strip", root.transform, anchor, anchor, Vector2.zero, Vector2.zero);
-			strip.pivot = anchor;
-			fullHeight = panelHeight + handleHeight;
-			strip.sizeDelta = new Vector2(width, fullHeight);
-			strip.anchoredPosition = Vector2.zero;
-
-			// handle on top
-			var handleRect = OneUi.Rect("Handle", strip, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -handleHeight + 2), Vector2.zero);
-			handle = OneUi.Button(handleRect, open ? "收起工具" : "工具", ToggleOpen, true);
-
-			panel = OneUi.Rect("Panel", strip, Vector2.zero, new Vector2(1, 1), Vector2.zero, new Vector2(0, -handleHeight));
-			var background = panel.gameObject.AddComponent<Image>();
-			background.color = new Color(0.12f, 0.11f, 0.16f, 0.72f);
-
-			for (int i = 0; i < entries.Length; i++)
+				rect = OneUi.Rect("TouchTools", column);
+				rootLayout = rect.gameObject.AddComponent<LayoutElement>();
+				rootLayout.preferredWidth = width;
+				rootLayout.minHeight = HandleHeight;
+				rect.SetAsLastSibling();
+			}
+			else
 			{
-				var entry = entries[i];
-				int row = i / 2, column = i % 2;
-				var cell = Cell(row, column);
+				// fallback: a thin column at the right edge of the screen
+				Debug.LogWarning("[touch] right bar not found, tool column placed at the screen edge");
+				var canvas = OneUi.Canvas("TouchToolbarCanvas", transform, 505);
+				rect = OneUi.Rect("TouchTools", canvas.transform, new Vector2(1, 0.1f), new Vector2(1, 0.9f), new Vector2(-width - 8, 0), new Vector2(-8, 0));
+				rootLayout = null;
+			}
+			root = rect.gameObject;
+
+			var handleRect = OneUi.Rect("Handle", rect, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -HandleHeight), Vector2.zero);
+			var handle = OneUi.Button(handleRect, "", ToggleOpen, true);
+			handleText = handle.GetComponentInChildren<Text>();
+			FitText(handleText);
+
+			scrollArea = OneUi.Rect("Tools", rect, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -HandleHeight - Gap));
+			var content = OneUi.ScrollColumn(scrollArea, Gap, new RectOffset(0, 0, 0, 0));
+			var scroll = scrollArea.GetComponent<ScrollRect>();
+			scroll.movementType = ScrollRect.MovementType.Elastic;
+
+			foreach (var item in Entries())
+			{
+				var entry = item;
+				var cell = OneUi.Rect("Cell", content);
+				var element = cell.gameObject.AddComponent<LayoutElement>();
+				element.minHeight = element.preferredHeight = ButtonHeight;
 				var button = OneUi.Button(cell, entry.Label, () => { }, false);
-				button.GetComponentInChildren<Text>().fontSize = 13;
+				FitText(button.GetComponentInChildren<Text>());
 				if (entry.StickyKey != UnityEngine.InputSystem.Key.None)
 				{
 					Key key = entry.StickyKey;
-					var image = (Image)button.targetGraphic;
-					stickyImages[key] = image;
+					stickyImages[key] = (Image)button.targetGraphic;
 					button.onClick.AddListener(() => SetSticky(key, !sticky.Contains(key)));
 				}
 				else
@@ -122,28 +144,21 @@ namespace Arcade.Compose.Mobile
 					button.onClick.AddListener(() => entry.OnClick());
 				}
 			}
-			var sideCell = Cell(rows, 0, true);
-			OneUi.Button(sideCell, onLeft ? "移到右边 ▶" : "◀ 移到左边", () =>
-			{
-				onLeft = !onLeft;
-				PlayerPrefs.SetInt(SidePref, onLeft ? 1 : 0);
-				Build();
-			}).GetComponentInChildren<Text>().fontSize = 13;
 
 			RefreshSticky();
 			ApplyOpen();
 		}
 
-		private RectTransform Cell(int row, int column, bool fullWidth = false)
+		// labels shrink to the narrow column instead of wrapping
+		private static void FitText(Text text)
 		{
-			float x = Gap + column * (ButtonWidth + Gap);
-			float y = -(Gap + row * (ButtonHeight + Gap));
-			float w = fullWidth ? ButtonWidth * 2 + Gap : ButtonWidth;
-			var cell = OneUi.Rect("Cell", panel, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero);
-			cell.pivot = new Vector2(0, 1);
-			cell.anchoredPosition = new Vector2(x, y);
-			cell.sizeDelta = new Vector2(w, ButtonHeight);
-			return cell;
+			text.horizontalOverflow = HorizontalWrapMode.Wrap;
+			text.verticalOverflow = VerticalWrapMode.Truncate;
+			text.resizeTextForBestFit = true;
+			text.resizeTextMinSize = 8;
+			text.resizeTextMaxSize = 13;
+			text.rectTransform.offsetMin = new Vector2(2, 0);
+			text.rectTransform.offsetMax = new Vector2(-2, 0);
 		}
 
 		private void ToggleOpen()
@@ -155,10 +170,14 @@ namespace Arcade.Compose.Mobile
 
 		private void ApplyOpen()
 		{
-			panel.gameObject.SetActive(open);
-			handle.GetComponentInChildren<Text>().text = open ? "收起工具" : "工具";
-			// collapsed: only the handle, at the middle of the screen edge
-			strip.sizeDelta = new Vector2(strip.sizeDelta.x, open ? fullHeight : 40);
+			scrollArea.gameObject.SetActive(open);
+			handleText.text = open ? "工具 ▲" : "工具 ▼";
+			// open: take the rest of the bar's height; collapsed: just the handle
+			if (rootLayout != null)
+			{
+				rootLayout.flexibleHeight = open ? 1 : 0;
+				rootLayout.preferredHeight = HandleHeight;
+			}
 		}
 
 		private void RefreshSticky()

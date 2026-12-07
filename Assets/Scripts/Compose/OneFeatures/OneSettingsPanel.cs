@@ -245,7 +245,14 @@ namespace Arcade.Compose.OneFeatures
 			row = OneUi.Row(column);
 			OneUi.RowLabel(row, "FR/PM 指示");
 			new OneUi.Choice(row, new[] { "关闭", "界面顶端", "连击数量" }, (int)p.FrPmIndicator, v => { p.FrPmIndicator = (FrPmIndicatorMode)v; Save(); });
-			OneUi.Paragraph(column, "编辑器没有判定，物件都按 Pure 计算，所以一直显示 PM。");
+			OneUi.Paragraph(column, "自动播放时物件都按 Pure 计算，所以一直显示 PM。");
+			row = OneUi.Row(column);
+			OneUi.RowLabel(row, "判定显示");
+			new OneUi.Choice(row, new[] { "关闭", "文字", "皮肤" }, (int)p.JudgeDisplay, v => { p.JudgeDisplay = (JudgeDisplayMode)v; Save(); });
+			row = OneUi.Row(column);
+			OneUi.RowLabel(row, "Far 显示 Early/Late");
+			new OneUi.Choice(row, OffOn, p.JudgeEarlyLate ? 1 : 0, v => { p.JudgeEarlyLate = v == 1; Save(); });
+			OneUi.Paragraph(column, "在打击线上方显示 PURE / FAR / LOST。「皮肤」使用皮肤 Playfield/Judge 里的 Pure.png、Far.png、Lost.png（可选 judge.json 调整大小、时长），缺图时用文字。目前只有自动播放，所以只会出现 PURE；以后加入真正的试玩判定时会显示 FAR / LOST 和 Early/Late。");
 			row = OneUi.Row(column);
 			OneUi.RowLabel(row, "自定义 scenecontrol");
 			new OneUi.Choice(row, OffOn, p.SceneControlScripts ? 1 : 0, v => { p.SceneControlScripts = v == 1; Save(); SceneScriptHost.Instance?.Reload(); });
