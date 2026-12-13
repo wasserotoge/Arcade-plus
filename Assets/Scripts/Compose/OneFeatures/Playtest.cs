@@ -37,6 +37,20 @@ namespace Arcade.Compose.OneFeatures
 		private readonly List<PlaytestPointer> pointers = new List<PlaytestPointer>();
 		private readonly Key[] laneKeys = new Key[4];
 
+		// touch feedback, as in Arcaea: the touched lane lights up and fades out; a finger in the air
+		// draws a line across the track at its height (up to the sky line)
+		private const float LaneFadeSeconds = 0.15f;
+		private const float LaneFeedbackMaxY = 3.25f;  // world y: above this a finger no longer lights a lane
+		private const float FloatLineMinY = 2.125f;    // world y: below this no height line
+		private const float SkyLineY = 5.5f;
+		private const float FloatLineAlpha = 0.55f;
+		private SpriteRenderer[] laneHits;
+		private float laneHitAlpha;
+		private readonly float[] laneLevel = new float[6];
+		private readonly bool[] laneTouched = new bool[6];
+		private readonly List<SpriteRenderer> floatLines = new List<SpriteRenderer>();
+		private readonly List<PlaytestFingerInfo> fingerInfo = new List<PlaytestFingerInfo>();
+
 		private void Awake()
 		{
 			Instance = this;
@@ -125,6 +139,7 @@ namespace Arcade.Compose.OneFeatures
 			}
 			LoadKeys();
 			gameplay.Auto = false;
+			MenuTouch(false);
 			judge = new ArcPlaytestJudge();
 			ArcJudgement.LiveSource = judge;
 			gameplay.ChartTiming = startTiming - LeadIn;
@@ -188,6 +203,8 @@ namespace Arcade.Compose.OneFeatures
 			if (state != State.Playing) return;
 			StopAudio();
 			state = State.Paused;
+			MenuTouch(true);
+			ClearFeedback();
 			var body = OpenOverlay("试玩已暂停", new Vector2(420, 300));
 			var column = OneUi.ScrollColumn(body, 10, new RectOffset(20, 20, 16, 16));
 			OneUi.Paragraph(column, $"分数 {judge.Score:D8}　PURE {ArcJudgement.Pure}　FAR {ArcJudgement.Far}　LOST {ArcJudgement.Lost}", 14);
@@ -200,6 +217,7 @@ namespace Arcade.Compose.OneFeatures
 		{
 			if (state != State.Paused) return;
 			CloseOverlay();
+			MenuTouch(false);
 			state = State.Playing;
 			ArcGameplayManager.Instance.Play();
 		}
@@ -224,6 +242,7 @@ namespace Arcade.Compose.OneFeatures
 			var gameplay = ArcGameplayManager.Instance;
 			gameplay.Auto = savedAuto;
 			state = State.Off;
+			ClearFeedback();
 			ResumeEditor();
 			var compose = ArcadeComposeManager.Instance;
 			if (!compose.IsEditorMode) compose.Pause();
@@ -237,6 +256,8 @@ namespace Arcade.Compose.OneFeatures
 			if (state != State.Playing) return;
 			StopAudio();
 			state = State.Results;
+			MenuTouch(true);
+			ClearFeedback();
 			int score = judge.Score;
 			var body = OpenOverlay("试玩结果", new Vector2(460, 400));
 			var column = OneUi.ScrollColumn(body, 8, new RectOffset(24, 24, 16, 16));
@@ -301,6 +322,7 @@ namespace Arcade.Compose.OneFeatures
 				return;
 			}
 			judge.Step(gameplay.ChartTiming, pointers);
+			UpdateFeedback();
 			if (judge.Finished && gameplay.ChartTiming > judge.LastNoteTiming + EndAfterLastNote) ShowResults();
 		}
 
@@ -381,6 +403,90 @@ namespace Arcade.Compose.OneFeatures
 				if (RectTransformUtility.RectangleContainsScreenPoint(rect, p.Screen, uiCamera)) return true;
 			}
 			return false;
+		}
+
+		// on iOS the UI only sees touches through AdeTouchInput's simulated mouse: on for menus, off while playing
+		private void MenuTouch(bool on)
+		{
+			var touch = AdeTouchInput.Instance;
+			if (touch == null || !touchInputWasEnabled) return;
+			touch.enabled = on;
+		}
+
+		private void UpdateFeedback()
+		{
+			if (laneHits == null)
+			{
+				var objects = ArcEffectManager.Instance.LaneHits;
+				laneHits = new SpriteRenderer[objects.Length];
+				for (int i = 0; i < objects.Length; i++)
+				{
+					laneHits[i] = objects[i] == null ? null : objects[i].GetComponent<SpriteRenderer>();
+					if (laneHits[i] != null && laneHitAlpha <= 0) laneHitAlpha = laneHits[i].color.a;
+				}
+				if (laneHitAlpha <= 0) laneHitAlpha = 0.235f;
+			}
+			judge.GetFingers(fingerInfo);
+			System.Array.Clear(laneTouched, 0, laneTouched.Length);
+			int lines = 0;
+			foreach (var f in fingerInfo)
+			{
+				if (!f.Held) continue;
+				if (f.Track >= 0 && f.Track < laneTouched.Length && (f.Keyboard || f.Vertical.y <= LaneFeedbackMaxY)) laneTouched[f.Track] = true;
+				if (f.Keyboard || float.IsNaN(f.Vertical.y) || f.Vertical.y >= float.MaxValue || f.Vertical.y < FloatLineMinY) continue;
+				var line = FloatLine(lines++);
+				if (line == null) continue;
+				var sky = ArcSkinManager.Instance.SkyInputLine;
+				var t = line.transform;
+				t.position = new Vector3(sky.transform.position.x, Mathf.Min(f.Vertical.y, SkyLineY), sky.transform.position.z);
+				line.sprite = sky.sprite;
+				line.gameObject.SetActive(true);
+			}
+			for (int i = lines; i < floatLines.Count; i++) floatLines[i].gameObject.SetActive(false);
+			float fade = Time.deltaTime / LaneFadeSeconds;
+			for (int i = 0; i < laneLevel.Length && i < laneHits.Length; i++)
+			{
+				laneLevel[i] = laneTouched[i] ? 1 : Mathf.Max(0, laneLevel[i] - fade);
+				SetLane(i, laneLevel[i]);
+			}
+		}
+
+		private void SetLane(int track, float level)
+		{
+			var hit = laneHits == null || track >= laneHits.Length ? null : laneHits[track];
+			if (hit == null) return;
+			var c = hit.color;
+			c.a = laneHitAlpha * level;
+			hit.color = c;
+			if (hit.gameObject.activeSelf != level > 0) hit.gameObject.SetActive(level > 0);
+		}
+
+		private SpriteRenderer FloatLine(int index)
+		{
+			while (floatLines.Count <= index)
+			{
+				var sky = ArcSkinManager.Instance == null ? null : ArcSkinManager.Instance.SkyInputLine;
+				if (sky == null) return null;
+				var parent = sky.transform.parent != null && sky.transform.parent.parent != null ? sky.transform.parent.parent : sky.transform.parent;
+				var copy = Instantiate(sky.gameObject, parent);
+				copy.name = "PlaytestHeightLine";
+				for (int i = copy.transform.childCount - 1; i >= 0; i--) Destroy(copy.transform.GetChild(i).gameObject);
+				foreach (var extra in copy.GetComponents<MonoBehaviour>()) Destroy(extra);
+				var renderer = copy.GetComponent<SpriteRenderer>();
+				var c = renderer.color;
+				c.a *= FloatLineAlpha;
+				renderer.color = c;
+				copy.SetActive(false);
+				floatLines.Add(renderer);
+			}
+			return floatLines[index];
+		}
+
+		private void ClearFeedback()
+		{
+			System.Array.Clear(laneLevel, 0, laneLevel.Length);
+			if (laneHits != null) for (int i = 0; i < laneHits.Length; i++) SetLane(i, 0);
+			foreach (var line in floatLines) if (line != null) line.gameObject.SetActive(false);
 		}
 
 		private void OnDestroy()

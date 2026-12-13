@@ -19,6 +19,15 @@ namespace Arcade.Gameplay.Judge
 		public int FixedTrack;
 	}
 
+	// What the judge made of one finger: for the touch feedback.
+	public struct PlaytestFingerInfo
+	{
+		public int Track;        // ground lane (-1: none)
+		public Vector2 Vertical; // world x/y where the finger meets the judgement plane
+		public bool Held;
+		public bool Keyboard;
+	}
+
 	// Real input judging for playtest mode, following Arcaea's rules as community players (ArcCreate) reproduce them.
 	// Written from those rules, not from ArcCreate's code (GPL-3.0; this project is MIT).
 	//
@@ -311,6 +320,22 @@ namespace Arcade.Gameplay.Judge
 				if (p.FixedTrack >= 0 && p.FixedTrack < lanes.Length) finger.Vertical = new Vector2(lanes[p.FixedTrack], 0);
 				fingers.Add(finger);
 				if (!p.Ended) fingersInFrame.Add(p.Id);
+			}
+		}
+
+		// for the touch feedback (lane highlight, sky height line): the fingers of the last Step
+		public void GetFingers(List<PlaytestFingerInfo> result)
+		{
+			result.Clear();
+			foreach (var finger in fingers)
+			{
+				result.Add(new PlaytestFingerInfo
+				{
+					Track = finger.Track,
+					Vertical = finger.Vertical,
+					Held = !finger.Pointer.Ended,
+					Keyboard = finger.Pointer.FixedTrack >= 0,
+				});
 			}
 		}
 
