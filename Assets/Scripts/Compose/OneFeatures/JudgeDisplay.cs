@@ -24,8 +24,10 @@ namespace Arcade.Compose.OneFeatures
 		public class JudgeConfig
 		{
 			public bool enabled = true;
-			public float width = 0.4f;    // label size as a fraction of a lane's width where it appears (Arcaea-like)
-			public float size = 0.075f;   // used only when width <= 0: label size as a fraction of the view height
+			// 0.3 measured from a YutMOD 2.5 capture: the 114x108 hit_pure quad is ~0.3 of a lane's width at the
+			// judge line (the old 0.4 was too big, and the particle's 0.075-of-view clamp came out ~1.6x too small here)
+			public float width = 0.3f;    // > 0: label size as a fraction of a lane's width where it appears
+			public float size = 0.11f;    // used when width <= 0: label size as a fraction of the view height
 			public float life = 1.0f;     // seconds
 			public float fadeEnd = 0.72f; // alpha 1 -> 0 over this fraction of the life
 			public float speed = 2.0f;    // rise speed (world units per second at the start)

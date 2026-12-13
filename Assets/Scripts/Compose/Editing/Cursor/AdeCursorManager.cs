@@ -149,16 +149,20 @@ namespace Arcade.Compose
 			Coordinate,
 		}
 		private SelectTaskType? currentSelectTaskType = null;
+		// Show the track / wall cursor lines without a select task (middle-button dragging).
+		public bool ForceTrackCursor { get; set; }
+		public bool ForceWallCursor { get; set; }
 		private bool shouldRenderTrack
 		{
 			get => (VisibleWhenIdle && currentSelectTaskType == null)
+			|| ForceTrackCursor
 			|| currentSelectTaskType == SelectTaskType.Timing
 			|| currentSelectTaskType == SelectTaskType.TimingForArc
 			|| currentSelectTaskType == SelectTaskType.Track;
 		}
 		private bool shouldRenderWall
 		{
-			get => currentSelectTaskType == SelectTaskType.Coordinate;
+			get => ForceWallCursor || currentSelectTaskType == SelectTaskType.Coordinate;
 		}
 		private bool shouldRenderWallPanel
 		{
@@ -248,6 +252,53 @@ namespace Arcade.Compose
 				Vector3 pos = AttachedTrackPoint;
 				return PositionToTrack(pos.x);
 			}
+		}
+
+		// ---- middle-button dragging helpers
+
+		// Unbounded versions of the track / wall hits, so a drag keeps working after the mouse
+		// leaves the track or the wall. Both colliders are Unity quads (local XY plane).
+		private bool RaycastPlane(Transform quad, out Vector3 point)
+		{
+			point = default;
+			Ray ray = GameplayCamera.MousePositionToRay();
+			var plane = new Plane(quad.forward, quad.position);
+			if (!plane.Raycast(ray, out float distance) || distance <= 0) return false;
+			point = ray.GetPoint(distance);
+			return true;
+		}
+
+		public bool TryGetUnboundedTrackHit(out int timing, out int track)
+		{
+			timing = 0;
+			track = 0;
+			if (!ArcGameplayManager.Instance.IsLoaded || !RaycastPlane(TrackCollider.transform, out var point)) return false;
+			timing = overriddenCursorTiming ?? AdeGridManager.Instance.AttachBeatlineTimingFromPos(point.z);
+			track = PositionToTrack(point.x);
+			return true;
+		}
+
+		public bool TryGetUnboundedCoordinate(out Vector2 coordinate)
+		{
+			coordinate = default;
+			if (!RaycastPlane(WallCollider.transform, out var point)) return false;
+			coordinate = new Vector2(AdeGridManager.Instance.AttachVerticalX(ArcAlgorithm.WorldXToArc(point.x)),
+				AdeGridManager.Instance.AttachVerticalY(ArcAlgorithm.WorldYToArc(point.y)));
+			return true;
+		}
+
+		// World position of a chart point (track-space x/y at a timing), the same space the wall panel moves in.
+		public Vector3 ChartToWorld(float x, float y, int timing, ArcTimingGroup timingGroup)
+		{
+			float z = ArcTimingManager.Instance.CalculatePositionByTiming(timing, timingGroup) / -1000f;
+			var local = new Vector3(x, y, z);
+			var space = WallPanel.transform.parent;
+			return space != null ? space.TransformPoint(local) : local;
+		}
+
+		public static float TrackToWorldX(int track)
+		{
+			return (2.5f - track) * 4.25f; // lane centre, inverse of PositionToTrack
 		}
 
 		private void Awake()

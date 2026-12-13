@@ -17,7 +17,7 @@ namespace Arcade.Compose.OneFeatures
 	// - 段落选择 (Ctrl+R): pick a start and an end timing on the track, select everything between
 	// - 跳转到选中物件的时间 (Ctrl+J)
 	// - arc switches for the selected arcs: void, color, type swap (S<->B, i<->o), type cycle
-	// - 中键拖曳: drag the selection with the middle mouse button, in timing or position mode
+	// - 中键拖曳: with the middle mouse button, drag the start or end (timing or position) of a selected note
 	public static class OneEditing
 	{
 		public static void Update()
@@ -179,21 +179,24 @@ namespace Arcade.Compose.OneFeatures
 		public static void CycleMiddleDragMode()
 		{
 			var p = OnePreferences.Current;
-			p.MiddleDrag = (MiddleDragMode)(((int)p.MiddleDrag + 1) % 3);
+			p.MiddleDrag = p.MiddleDrag == MiddleDragMode.Timing ? MiddleDragMode.Position : MiddleDragMode.Timing;
 			OnePreferences.Save();
 			AdeToast.Instance.Show("中键编辑模式：" + MiddleDragName(p.MiddleDrag));
 		}
 
 		public static string MiddleDragName(MiddleDragMode mode)
 		{
-			return mode == MiddleDragMode.Timing ? "时间" : mode == MiddleDragMode.Position ? "位置" : "关闭";
+			return mode == MiddleDragMode.Position ? "位置" : "时间";
 		}
+
+		private static bool MiddlePressedThisFrame => Mouse.current.middleButton.wasPressedThisFrame;
+		private static bool MiddleHeld => Mouse.current.middleButton.isPressed;
 
 		private static void CheckMiddleDrag()
 		{
 			var mode = OnePreferences.Current.MiddleDrag;
-			if (mode == MiddleDragMode.Off || Mouse.current == null) return;
-			if (!Mouse.current.middleButton.wasPressedThisFrame) return;
+			if (Mouse.current == null) return;
+			if (!MiddlePressedThisFrame) return;
 			if (!AdeGameplayContentInputHandler.InputActive) return;
 			if (!ArcGameplayManager.Instance.IsLoaded || !ArcadeComposeManager.Instance.IsEditorMode || ArcGameplayManager.Instance.IsPlaying) return;
 			if (AdeOperationManager.Instance.HasOngoingOperation) return;
@@ -209,169 +212,203 @@ namespace Arcade.Compose.OneFeatures
 			});
 		}
 
+		// Middle drag edits ONE end of ONE note (whole-note moves are what cut/paste is for):
+		// on press, the selected note end drawn nearest to the mouse on screen is grabbed.
+		// - 拖时间: that end's timing (tap/arctap: its timing; hold/arc: start or end timing)
+		// - 拖位置: arc → that end's coordinate; tap/hold → track; arctaps follow their arc
+		// The track and the coordinate wall are treated as unbounded planes, so the drag keeps
+		// working when the mouse leaves them. While a hold/arc END timing is held, Q (play) does
+		// not cancel the drag: the chart scrolls under the still mouse and the end follows it.
 		private static async UniTask DragTask(MiddleDragMode mode, CancellationToken token)
 		{
-			var notes = AdeSelectionManager.Instance.SelectedNotes.ToList();
+			var selection = AdeSelectionManager.Instance.SelectedNotes.ToList();
 			var cursor = AdeCursorManager.Instance;
 			var commands = AdeCommandManager.Instance;
-			int startTiming = cursor.AttachedTiming;
-			int startTrack = cursor.AttachedTrack;
-			bool hasArcs = notes.Any(n => n is ArcArc);
-			if (mode == MiddleDragMode.Position && hasArcs)
+			var operations = AdeOperationManager.Instance;
+			if (!PickEnd(selection, mode, cursor, out var note, out bool atEnd))
 			{
-				// put the coordinate wall where the first arc starts, so the cursor maps to arc coordinates there
-				cursor.SetOverriddenCursorTiming(notes.OfType<ArcArc>().Min(a => a.Timing));
-				await UniTask.NextFrame(token);
+				AdeToast.Instance.Show(mode == MiddleDragMode.Position ? "选中的物件没有可以拖动的位置（arctap 跟随 arc）" : "没有可以拖动的物件");
+				return;
 			}
-			Vector2 startCoordinate = cursor.AttachedCoordinate;
-			bool prepared = false;
-			string lastKey = null;
+			string endName = note is ArcHold || note is ArcArc ? (atEnd ? "终点" : "起点") : "";
+			var edited = (ArcNote)note.Clone();
+			commands.Prepare(new EditArcEventCommand(note, edited));
+			AdeSelectionManager.Instance.DeselectAllNotes();
+			bool changed = false;
+			string last = null;
 			try
 			{
-				while (Mouse.current.middleButton.isPressed)
+				if (mode == MiddleDragMode.Timing)
 				{
-					string key = null;
-					ICommand command = null;
-					if (mode == MiddleDragMode.Timing)
+					cursor.ForceTrackCursor = true;
+					operations.KeepOngoingOperationOnPlay = atEnd;
+					while (MiddleHeld)
 					{
-						if (cursor.IsTrackHit)
+						if (cursor.TryGetUnboundedTrackHit(out int timing, out _))
 						{
-							int delta = ClampTimingDelta(notes, cursor.AttachedTiming - startTiming);
-							key = delta.ToString();
-							if (key != lastKey) command = delta == 0 ? null : BuildTimingCommand(notes, delta);
-							if (key != lastKey) AdeToast.Instance.Show($"时间偏移 {(delta >= 0 ? "+" : "")}{delta} ms");
+							string key = timing.ToString();
+							if (key != last && (atEnd ? IsValidEndTiming(note, timing) : IsValidStartTiming(note, timing)))
+							{
+								SetTiming(note, edited, timing, atEnd);
+								changed = true;
+								AdeToast.Instance.Show($"{endName}时间 {timing} ms");
+								last = key;
+							}
 						}
+						await UniTask.NextFrame(token);
 					}
-					else
-					{
-						int trackDelta = cursor.IsTrackHit ? cursor.AttachedTrack - startTrack : 0;
-						Vector2 coordinateDelta = hasArcs && cursor.IsWallHit ? (Vector2)cursor.AttachedCoordinate - startCoordinate : Vector2.zero;
-						key = $"{trackDelta}|{coordinateDelta.x:F3}|{coordinateDelta.y:F3}";
-						if (key != lastKey)
-						{
-							command = trackDelta == 0 && coordinateDelta == Vector2.zero ? null : BuildPositionCommand(notes, trackDelta, coordinateDelta);
-							AdeToast.Instance.Show($"轨道 {(trackDelta >= 0 ? "+" : "")}{trackDelta}，Arc 坐标 ({coordinateDelta.x:+0.00;-0.00;0},{coordinateDelta.y:+0.00;-0.00;0})");
-						}
-					}
-					if (key != null && key != lastKey)
-					{
-						if (prepared) { commands.Cancel(); prepared = false; }
-						if (command != null) { commands.Prepare(command); prepared = true; }
-						lastKey = key;
-					}
-					await UniTask.NextFrame(token);
 				}
-				if (prepared) commands.Commit();
+				else if (note is ArcArc arc)
+				{
+					cursor.SetOverriddenCursorTiming(atEnd ? arc.EndTiming : arc.Timing);
+					cursor.ForceWallCursor = true;
+					var editedArc = (ArcArc)edited;
+					while (MiddleHeld)
+					{
+						if (cursor.TryGetUnboundedCoordinate(out Vector2 c))
+						{
+							string key = $"{c.x:F3}|{c.y:F3}";
+							if (key != last)
+							{
+								if (atEnd) { arc.XEnd = editedArc.XEnd = c.x; arc.YEnd = editedArc.YEnd = c.y; }
+								else { arc.XStart = editedArc.XStart = c.x; arc.YStart = editedArc.YStart = c.y; }
+								arc.Rebuild();
+								arc.CalculateJudgeTimings();
+								ArcArcManager.Instance.CalculateArcRelationship();
+								changed = true;
+								AdeToast.Instance.Show($"{endName}坐标 ({c.x:0.00}, {c.y:0.00})");
+								last = key;
+							}
+						}
+						await UniTask.NextFrame(token);
+					}
+				}
+				else
+				{
+					cursor.ForceTrackCursor = true;
+					int minTrack = ArcTimingManager.Instance.BeatlineEnwidenRatio > 0 ? 0 : 1;
+					int maxTrack = ArcTimingManager.Instance.BeatlineEnwidenRatio > 0 ? 5 : 4;
+					while (MiddleHeld)
+					{
+						if (cursor.TryGetUnboundedTrackHit(out _, out int rawTrack))
+						{
+							int track = Mathf.Clamp(rawTrack, minTrack, maxTrack);
+							string key = track.ToString();
+							if (key != last)
+							{
+								if (note is ArcTap tap) { tap.Track = ((ArcTap)edited).Track = track; tap.SetupArcTapConnection(); }
+								else if (note is ArcHold hold) { hold.Track = ((ArcHold)edited).Track = track; hold.CalculateJudgeTimings(); }
+								ArcGameplayManager.Instance.ResetJudge();
+								changed = true;
+								AdeToast.Instance.Show($"轨道 {track}");
+								last = key;
+							}
+						}
+						await UniTask.NextFrame(token);
+					}
+				}
+				if (changed) commands.Commit(); else commands.Cancel();
 			}
 			catch (OperationCanceledException)
 			{
-				if (prepared) commands.Cancel();
+				commands.Cancel();
 				throw;
 			}
 			finally
 			{
+				operations.KeepOngoingOperationOnPlay = false;
+				cursor.ForceTrackCursor = false;
+				cursor.ForceWallCursor = false;
 				cursor.SetOverriddenCursorTiming(null);
-				foreach (var note in notes) AdeSelectionManager.Instance.SelectNote(note);
+				foreach (var n in selection) AdeSelectionManager.Instance.SelectNote(n);
 			}
 		}
 
-		private static int ClampTimingDelta(List<ArcNote> notes, int delta)
+		// The selected note end drawn closest to the mouse on screen (start wins ties, e.g. zero-length arcs).
+		private static bool PickEnd(List<ArcNote> notes, MiddleDragMode mode, AdeCursorManager cursor, out ArcNote picked, out bool atEnd)
 		{
-			int min = notes.Min(n => n.Timing);
-			int lowest = ArcGameplayManager.Instance.AllBeginChartTiming;
-			if (min + delta < lowest) delta = lowest - min;
-			return delta;
-		}
-
-		private static ICommand BuildTimingCommand(List<ArcNote> notes, int delta)
-		{
-			var list = new List<ICommand>();
-			var selectedArcs = new HashSet<ArcArc>(notes.OfType<ArcArc>());
-			foreach (var note in notes)
+			picked = null;
+			atEnd = false;
+			var camera = cursor.GameplayCamera;
+			Vector2 mouse = Mouse.current.position.ReadValue();
+			float best = float.MaxValue;
+			ArcNote fallback = null;
+			void Consider(ArcNote n, Vector3 world, bool end, ref ArcNote pick, ref bool pickEnd)
 			{
-				switch (note)
+				Vector3 screen = camera.WorldToScreenPoint(world);
+				if (screen.z <= 0) return; // behind the camera
+				float distance = ((Vector2)screen - mouse).sqrMagnitude;
+				if (distance < best) { best = distance; pick = n; pickEnd = end; }
+			}
+			foreach (var n in notes)
+			{
+				if (mode == MiddleDragMode.Position && n is ArcArcTap) continue;
+				fallback = fallback ?? n;
+				switch (n)
 				{
 					case ArcArc arc:
-						{
-							var edited = (ArcArc)arc.Clone();
-							edited.Timing += delta;
-							edited.EndTiming += delta;
-							list.Add(new EditArcEventCommand(arc, edited));
-							foreach (var arctap in arc.ArcTaps)
-							{
-								var tapEdited = (ArcArcTap)arctap.Clone();
-								tapEdited.Timing += delta;
-								list.Add(new EditArcEventCommand(arctap, tapEdited));
-							}
-							break;
-						}
+						Consider(arc, cursor.ChartToWorld(ArcAlgorithm.ArcXToWorld(arc.XStart), ArcAlgorithm.ArcYToWorld(arc.YStart), arc.Timing, arc.TimingGroup), false, ref picked, ref atEnd);
+						Consider(arc, cursor.ChartToWorld(ArcAlgorithm.ArcXToWorld(arc.XEnd), ArcAlgorithm.ArcYToWorld(arc.YEnd), arc.EndTiming, arc.TimingGroup), true, ref picked, ref atEnd);
+						break;
+					case ArcHold hold:
+						Consider(hold, cursor.ChartToWorld(AdeCursorManager.TrackToWorldX(hold.Track), 0, hold.Timing, hold.TimingGroup), false, ref picked, ref atEnd);
+						Consider(hold, cursor.ChartToWorld(AdeCursorManager.TrackToWorldX(hold.Track), 0, hold.EndTiming, hold.TimingGroup), true, ref picked, ref atEnd);
+						break;
+					case ArcTap tap:
+						Consider(tap, cursor.ChartToWorld(AdeCursorManager.TrackToWorldX(tap.Track), 0, tap.Timing, tap.TimingGroup), false, ref picked, ref atEnd);
+						break;
 					case ArcArcTap arctap:
-						{
-							if (selectedArcs.Contains(arctap.Arc)) break; // moves with its arc
-							var edited = (ArcArcTap)arctap.Clone();
-							edited.Timing = Mathf.Clamp(arctap.Timing + delta, arctap.Arc.Timing, arctap.Arc.EndTiming);
-							list.Add(new EditArcEventCommand(arctap, edited));
-							break;
-						}
-					case ArcHold hold:
-						{
-							var edited = (ArcHold)hold.Clone();
-							edited.Timing += delta;
-							edited.EndTiming += delta;
-							list.Add(new EditArcEventCommand(hold, edited));
-							break;
-						}
-					case ArcTap tap:
-						{
-							var edited = (ArcTap)tap.Clone();
-							edited.Timing += delta;
-							list.Add(new EditArcEventCommand(tap, edited));
-							break;
-						}
+						if (arctap.Instance != null) Consider(arctap, arctap.Instance.transform.position, false, ref picked, ref atEnd);
+						else Consider(arctap, cursor.ChartToWorld(ArcAlgorithm.ArcXToWorld(arctap.Arc.XStart), ArcAlgorithm.ArcYToWorld(arctap.Arc.YStart), arctap.Timing, arctap.Arc.TimingGroup), false, ref picked, ref atEnd);
+						break;
 				}
 			}
-			return list.Count == 0 ? null : new BatchCommand(list.ToArray(), "中键拖动时间");
+			if (picked == null && fallback != null) { picked = fallback; atEnd = false; }
+			return picked != null;
 		}
 
-		private static ICommand BuildPositionCommand(List<ArcNote> notes, int trackDelta, Vector2 coordinateDelta)
+		private static bool IsValidStartTiming(ArcNote note, int timing)
 		{
-			var list = new List<ICommand>();
-			int minTrack = ArcTimingManager.Instance.BeatlineEnwidenRatio > 0 ? 0 : 1;
-			int maxTrack = ArcTimingManager.Instance.BeatlineEnwidenRatio > 0 ? 5 : 4;
-			foreach (var note in notes)
+			if (timing < ArcGameplayManager.Instance.AllBeginChartTiming) return false;
+			switch (note)
 			{
-				switch (note)
-				{
-					case ArcArc arc:
-						{
-							if (coordinateDelta == Vector2.zero) break;
-							var edited = (ArcArc)arc.Clone();
-							edited.XStart += coordinateDelta.x;
-							edited.XEnd += coordinateDelta.x;
-							edited.YStart += coordinateDelta.y;
-							edited.YEnd += coordinateDelta.y;
-							list.Add(new EditArcEventCommand(arc, edited));
-							break;
-						}
-					case ArcHold hold:
-						{
-							if (trackDelta == 0) break;
-							var edited = (ArcHold)hold.Clone();
-							edited.Track = Mathf.Clamp(hold.Track + trackDelta, minTrack, maxTrack);
-							list.Add(new EditArcEventCommand(hold, edited));
-							break;
-						}
-					case ArcTap tap:
-						{
-							if (trackDelta == 0) break;
-							var edited = (ArcTap)tap.Clone();
-							edited.Track = Mathf.Clamp(tap.Track + trackDelta, minTrack, maxTrack);
-							list.Add(new EditArcEventCommand(tap, edited));
-							break;
-						}
-				}
+				case ArcArc arc: return timing <= arc.EndTiming && arc.ArcTaps.All(t => timing <= t.Timing);
+				case ArcHold hold: return timing < hold.EndTiming;
+				case ArcArcTap arctap: return timing >= arctap.Arc.Timing && timing <= arctap.Arc.EndTiming;
+				default: return true;
 			}
-			return list.Count == 0 ? null : new BatchCommand(list.ToArray(), "中键拖动位置");
+		}
+
+		private static bool IsValidEndTiming(ArcNote note, int timing)
+		{
+			switch (note)
+			{
+				case ArcArc arc: return timing >= arc.Timing && arc.ArcTaps.All(t => timing >= t.Timing);
+				case ArcHold hold: return timing > hold.Timing;
+				default: return false;
+			}
+		}
+
+		// Same live update the property panel's timing pickers do.
+		private static void SetTiming(ArcNote note, ArcNote edited, int timing, bool atEnd)
+		{
+			if (atEnd)
+			{
+				if (note is ArcArc arc) arc.EndTiming = ((ArcArc)edited).EndTiming = timing;
+				else if (note is ArcHold hold) hold.EndTiming = ((ArcHold)edited).EndTiming = timing;
+			}
+			else
+			{
+				(note as ArcArcTap)?.RemoveArcTapConnection();
+				note.Timing = edited.Timing = timing;
+				(note as ArcArcTap)?.Relocate();
+				(note as ArcTap)?.SetupArcTapConnection();
+			}
+			(note as ArcArc)?.Rebuild();
+			(note as ArcArc)?.CalculateJudgeTimings();
+			(note as ArcHold)?.CalculateJudgeTimings();
+			if (note is ArcArc) ArcArcManager.Instance.CalculateArcRelationship();
+			ArcGameplayManager.Instance.ResetJudge();
 		}
 	}
 }

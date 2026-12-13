@@ -427,16 +427,25 @@ namespace Arcade.Compose.Operation
 						note.EndTiming = timing;
 					}
 				};
-				while (true)
+				// Q (play) keeps the end-timing pick alive: the end follows the chart under the mouse
+				AdeOperationManager.Instance.KeepOngoingOperationOnPlay = true;
+				try
 				{
-					var endTiming = await AdeCursorManager.Instance.SelectTiming(Progress.Create(updateEndTiming), cancellationToken);
-					if (endTiming > note.Timing)
+					while (true)
 					{
-						updateEndTiming(endTiming);
-						note.CalculateJudgeTimings();
-						ArcGameplayManager.Instance.ResetJudge();
-						break;
+						var endTiming = await AdeCursorManager.Instance.SelectTiming(Progress.Create(updateEndTiming), cancellationToken);
+						if (endTiming > note.Timing)
+						{
+							updateEndTiming(endTiming);
+							note.CalculateJudgeTimings();
+							ArcGameplayManager.Instance.ResetJudge();
+							break;
+						}
 					}
+				}
+				finally
+				{
+					AdeOperationManager.Instance.KeepOngoingOperationOnPlay = false;
 				}
 			}
 			catch (OperationCanceledException ex)
@@ -481,15 +490,26 @@ namespace Arcade.Compose.Operation
 						ArcArcManager.Instance.CalculateArcRelationship();
 					}
 				};
-				while (true)
+				AdeOperationManager.Instance.KeepOngoingOperationOnPlay = true;
+				try
 				{
-					var endTiming = await AdeCursorManager.Instance.SelectTiming(Progress.Create(updateEndTiming), cancellationToken, true);
-					if (endTiming >= note.Timing)
+					while (true)
 					{
-						updateEndTiming(endTiming);
-						break;
+						var endTiming = await AdeCursorManager.Instance.SelectTiming(Progress.Create(updateEndTiming), cancellationToken, true);
+						if (endTiming >= note.Timing)
+						{
+							updateEndTiming(endTiming);
+							break;
+						}
 					}
 				}
+				finally
+				{
+					AdeOperationManager.Instance.KeepOngoingOperationOnPlay = false;
+				}
+				// The end coordinate is picked on a wall at the end timing; stop playback (end timing was
+				// confirmed under the mouse, so the wall is still on screen) before it scrolls past the judge line.
+				if (!ArcadeComposeManager.Instance.IsEditorMode) ArcadeComposeManager.Instance.Pause();
 
 				Action<Vector2> updateEndCoordinate = (coord) =>
 				{
@@ -546,6 +566,11 @@ namespace Arcade.Compose.Operation
 		public override AdeOperationResult TryExecuteOperation()
 		{
 			if (!Enable)
+			{
+				return false;
+			}
+			// the create mode survives Q (play), but new notes are only started in editor mode
+			if (!ArcadeComposeManager.Instance.IsEditorMode)
 			{
 				return false;
 			}

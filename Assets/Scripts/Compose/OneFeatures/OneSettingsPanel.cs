@@ -203,8 +203,8 @@ namespace Arcade.Compose.OneFeatures
 
 			row = OneUi.Row(column);
 			OneUi.RowLabel(row, "中键拖曳");
-			new OneUi.Choice(row, new[] { "关闭", "拖时间", "拖位置" }, (int)p.MiddleDrag, v => { p.MiddleDrag = (MiddleDragMode)v; Save(); });
-			OneUi.Paragraph(column, "按住鼠标中键拖曳选中的物件。拖时间会吸附到网格；拖位置时 tap/hold 按轨道移动，arc 按坐标平移。Alt+D 切换。");
+			new OneUi.Choice(row, new[] { "拖时间", "拖位置" }, p.MiddleDrag == MiddleDragMode.Position ? 1 : 0, v => { p.MiddleDrag = v == 1 ? MiddleDragMode.Position : MiddleDragMode.Timing; Save(); });
+			OneUi.Paragraph(column, "按住鼠标中键拖曳，修改选中物件在画面上离光标最近的一端：拖时间改起点或终点时间（吸附网格）；拖位置改 arc 起点或终点坐标，tap/hold 改轨道。光标离开轨道也能继续拖。拖 hold/arc 终点时按 Q 播放不会中断，终点会跟着谱面延伸，松开中键确定。整体移动请用剪切粘贴。Alt+D 切换。");
 
 			OneUi.Heading(column, "画面");
 			row = OneUi.Row(column);

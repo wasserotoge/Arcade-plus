@@ -6,7 +6,8 @@ using UnityEngine.Rendering.Universal;
 
 namespace Arcade.Compose.OneFeatures
 {
-	public enum MiddleDragMode { Off, Timing, Position }
+	// 1/2 kept from when 0 was "Off", so saved preferences still read back the same mode
+	public enum MiddleDragMode { Timing = 1, Position = 2 }
 	public enum FrPmIndicatorMode { Off, Top, Combo }
 	public enum JudgeDisplayMode { Off, Text, Skin }
 	public enum AntiAliasingMode { Off, Msaa2, Msaa4, Msaa8, Fxaa, Smaa }
@@ -82,6 +83,7 @@ namespace Arcade.Compose.OneFeatures
 			if (current.ArcColors == null) current.ArcColors = new ArcColorSettings();
 			if (current.Render == null) current.Render = new VideoRenderSettings();
 			current.ScrollSensitivity = Mathf.Clamp(current.ScrollSensitivity, 0.1f, 10f);
+			if (current.MiddleDrag != MiddleDragMode.Position) current.MiddleDrag = MiddleDragMode.Timing; // old "Off"
 		}
 
 		public static void Save()

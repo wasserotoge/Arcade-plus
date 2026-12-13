@@ -438,8 +438,7 @@ namespace Arcade.Compose
 
 			TimingSliderHandle.sprite = GlowSliderSprite;
 
-			AdeOperationManager.Instance.CancelOngoingOperation();
-			AdeClickToCreate.Instance.Mode = ClickToCreateMode.Idle;
+			if (!AdeOperationManager.Instance.KeepOngoingOperationOnPlay) AdeOperationManager.Instance.CancelOngoingOperation();
 
 			IsEditorMode = false;
 		}

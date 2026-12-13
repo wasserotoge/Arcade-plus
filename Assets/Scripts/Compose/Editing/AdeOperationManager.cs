@@ -29,6 +29,9 @@ namespace Arcade.Compose
 		public static AdeOperationManager Instance { get; private set; }
 		private AdeOngoingOperation? ongoingOperation = null;
 		public bool HasOngoingOperation { get => ongoingOperation != null; }
+		// Set by an ongoing operation that should keep running when playback starts in player mode
+		// (middle-dragging a hold/arc end timing while the chart plays).
+		public bool KeepOngoingOperationOnPlay { get; set; }
 		public AdeOperation[] operations;
 
 
