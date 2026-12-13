@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 namespace Arcade.Util.Platform
 {
-	// iOS/Android have no folder dialog. Lists entries of the app's Documents folder (put there with the
-	// Files app) and lets the user pick one: chart folders for 打开, skin folders/zips for 导入皮肤.
+	// iOS/Android have no folder dialog. Browses the app's Documents folder (put there with the Files app):
+	// chart folders for 打开 (any depth), skin folders/zips for 导入皮肤.
 	public static class MobileProjectPicker
 	{
 		private static GameObject root;
@@ -21,25 +21,108 @@ namespace Arcade.Util.Platform
 			return name.StartsWith(".") || AppFolderNames.Contains(name);
 		}
 
+		// Browses the Documents folder (put there with the Files app) to any depth: a folder holding a chart
+		// (.aff files) opens on tap, any other folder opens to show its subfolders.
 		public static void Show(Action<string> onPicked)
 		{
+			Browse(AppFolders.UserDataRoot, onPicked);
+		}
+
+		public static bool IsChartFolder(string path)
+		{
+			try { return Directory.EnumerateFiles(path, "*.aff").Any(); }
+			catch (Exception) { return false; }
+		}
+
+		private static void Browse(string folder, Action<string> onPicked)
+		{
 			string documents = AppFolders.UserDataRoot;
-			var folders = Directory.Exists(documents)
-				? Directory.GetDirectories(documents)
-					.Where(d => !IsAppFolder(d) && !SkinPackage.IsSkinFolder(d))
-					.OrderBy(d => Path.GetFileName(d), StringComparer.OrdinalIgnoreCase)
-					.ToList()
-				: new System.Collections.Generic.List<string>();
-			ShowList("选择谱面文件夹",
-				"在「文件」App 中打开「我的 iPad › Arcade-plus」，把谱面文件夹（含 0/1/2.aff、base.ogg/mp3/wav、base.jpg）放进去。",
-				folders, "（没有找到文件夹）", onPicked);
+			bool atRoot = SamePath(folder, documents) || !IsInside(folder, documents);
+			if (atRoot) folder = documents;
+			var subfolders = new System.Collections.Generic.List<string>();
+			try
+			{
+				if (Directory.Exists(folder))
+				{
+					subfolders = Directory.GetDirectories(folder)
+						.Where(d => !Path.GetFileName(d).StartsWith("."))
+						.Where(d => !atRoot || (!IsAppFolder(d) && !SkinPackage.IsSkinFolder(d)))
+						.OrderBy(d => Path.GetFileName(d), StringComparer.OrdinalIgnoreCase)
+						.ToList();
+				}
+			}
+			catch (Exception e)
+			{
+				Debug.Log($"[MobileProjectPicker] cannot list {folder}: {e.Message}");
+			}
+
+			var entries = new System.Collections.Generic.List<Entry>();
+			if (!atRoot)
+			{
+				string parent = Path.GetDirectoryName(folder);
+				entries.Add(new Entry("‹ 上一层", () => Browse(parent, onPicked), Muted));
+			}
+			if (!atRoot && IsChartFolder(folder))
+			{
+				string here = folder;
+				entries.Add(new Entry("♪ 打开此文件夹", () => { Close(); onPicked(here); }, Highlight));
+			}
+			foreach (var sub in subfolders)
+			{
+				string target = sub;
+				string name = Path.GetFileName(sub);
+				if (IsChartFolder(sub)) entries.Add(new Entry("♪ " + name, () => { Close(); onPicked(target); }, Highlight));
+				else entries.Add(new Entry(name + "  ›", () => Browse(target, onPicked), Normal));
+			}
+
+			string relative = atRoot ? "" : folder.Substring(documents.Length).Replace(Separator, '/').TrimStart('/');
+			string title = atRoot ? "选择谱面文件夹" : "Arcade-plus/" + relative;
+			string hint = atRoot
+				? "在「文件」App 中打开「我的 iPad › Arcade-plus」，放入谱面文件夹（含 0/1/2.aff、base.ogg/mp3/wav、base.jpg），可以放在多层子文件夹里。♪ 是谱面，点一下打开；其他文件夹点一下进入。"
+				: "♪ 是谱面，点一下打开；其他文件夹点一下进入。";
+			Build(title, hint, entries, atRoot ? "（没有找到文件夹）" : "（这里没有子文件夹）", onPicked);
+		}
+
+		private static bool SamePath(string a, string b)
+		{
+			return string.Equals(Path.GetFullPath(a).TrimEnd('/', Separator), Path.GetFullPath(b).TrimEnd('/', Separator), StringComparison.Ordinal);
+		}
+
+		private const char Separator = (char)92; // backslash
+
+		private static bool IsInside(string path, string root)
+		{
+			string full = Path.GetFullPath(path).TrimEnd('/', Separator);
+			string top = Path.GetFullPath(root).TrimEnd('/', Separator);
+			return full.StartsWith(top + "/", StringComparison.Ordinal) || full.StartsWith(top + Separator, StringComparison.Ordinal);
+		}
+
+		private static readonly Color Normal = new Color(0.45f, 0.36f, 0.55f, 1f);
+		private static readonly Color Highlight = new Color(0.55f, 0.33f, 0.62f, 1f);
+		private static readonly Color Muted = new Color(0.32f, 0.28f, 0.38f, 1f);
+
+		private struct Entry
+		{
+			public string Label;
+			public Action OnClick;
+			public Color Color;
+			public Entry(string label, Action onClick, Color color) { Label = label; OnClick = onClick; Color = color; }
 		}
 
 		// entries are shown by file name; onPicked gets the full path, or null when cancelled
 		public static void ShowList(string titleText, string hintText, System.Collections.Generic.IList<string> folders, string emptyText, Action<string> onPicked)
 		{
-			Close();
+			var entries = folders.Select(f =>
+			{
+				string picked = f;
+				return new Entry(Path.GetFileName(f), () => { Close(); onPicked(picked); }, Normal);
+			}).ToList();
+			Build(titleText, hintText, entries, emptyText, onPicked);
+		}
 
+		private static void Build(string titleText, string hintText, System.Collections.Generic.IList<Entry> entries, string emptyText, Action<string> onPicked)
+		{
+			Close();
 			Font font = UnityEngine.Object.FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None)
 				.Select(t => t.font).FirstOrDefault(f => f != null)
 				?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -89,15 +172,15 @@ namespace Arcade.Util.Platform
 			scroll.viewport = viewport.rectTransform;
 			scroll.movementType = ScrollRect.MovementType.Clamped;
 
-			if (folders.Count == 0)
+			if (entries.Count == 0)
 			{
 				var empty = Label(content, font, emptyText, 18, TextAnchor.MiddleCenter);
 				empty.gameObject.AddComponent<LayoutElement>().preferredHeight = 60;
 			}
-			foreach (var folder in folders)
+			foreach (var entry in entries)
 			{
-				string picked = folder;
-				var button = Button(content, font, Path.GetFileName(folder), () => { Close(); onPicked(picked); });
+				var button = Button(content, font, entry.Label, entry.OnClick);
+				button.GetComponent<Image>().color = entry.Color;
 				button.gameObject.AddComponent<LayoutElement>().preferredHeight = 52;
 			}
 
