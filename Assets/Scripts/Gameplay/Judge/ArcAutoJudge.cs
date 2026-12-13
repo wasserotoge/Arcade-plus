@@ -26,7 +26,8 @@ namespace Arcade.Gameplay.Judge
 			int now = gameplay.ChartTiming;
 			bool playing = gameplay.IsPlaying;
 			bool continuous = playing && previousPlaying && now >= previousTiming && now - previousTiming < MaxFrameStep;
-			if (playing && !continuous) ArcJudgement.Clear();
+			// a live source (playtest) clears the counts itself
+			if (playing && !continuous && ArcJudgement.AutoPlay) ArcJudgement.Clear();
 			else if (continuous && now > previousTiming && ArcJudgement.AutoPlay)
 			{
 				try

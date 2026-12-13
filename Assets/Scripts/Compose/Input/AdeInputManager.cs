@@ -60,12 +60,16 @@ namespace Arcade.Compose
 			return false;
 		}
 
+		// playtest: the keyboard plays notes, so only Cancel (Esc) keeps working
+		public static bool SuppressHotkeys { get; set; }
+
 		public bool CheckHotkeyActionPressed(InputAction action)
 		{
 			if (IsFocusingOnTextField() || rebindFinishedThisFrame)
 			{
 				return false;
 			}
+			if (SuppressHotkeys && action != Inputs.Cancel) return false;
 			return action.WasPerformedThisFrame();
 		}
 
@@ -75,6 +79,7 @@ namespace Arcade.Compose
 			{
 				return false;
 			}
+			if (SuppressHotkeys && action != Inputs.Cancel) return false;
 			return action.inProgress;
 		}
 

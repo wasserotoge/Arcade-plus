@@ -24,6 +24,7 @@ namespace Arcade.Compose.OneFeatures
 			host.AddComponent<Arcade.Gameplay.Judge.ArcAutoJudge>();
 			host.AddComponent<JudgeDisplay>();
 			host.AddComponent<SceneScriptHost>();
+			host.AddComponent<Playtest>();
 		}
 
 		private void Awake()

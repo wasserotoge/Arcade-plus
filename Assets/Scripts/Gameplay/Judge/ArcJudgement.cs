@@ -30,6 +30,13 @@ namespace Arcade.Gameplay.Judge
 		string Name { get; }
 	}
 
+	// A judge source that keeps its own score and combo (shown instead of the timing-based ones).
+	public interface IScoreSource
+	{
+		int Score { get; }
+		int Combo { get; }
+	}
+
 	// Hub between whatever decides judgements and whatever shows them (judge text, FR/PM indicator,
 	// result counts). Sources call Report; displays subscribe to Judged.
 	public static class ArcJudgement

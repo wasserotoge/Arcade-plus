@@ -465,6 +465,8 @@ namespace Arcade.Compose
 
 		public void OnPauseClicked()
 		{
+			// playtest handles its own pause button; in the editor the button asks: play view or playtest
+			if (OneFeatures.Playtest.HandlePlayButton()) return;
 			ArcGameplayManager.Instance.ResetJudge();
 			if (IsEditorMode) Play();
 			else Pause();

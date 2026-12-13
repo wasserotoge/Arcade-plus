@@ -73,6 +73,28 @@ namespace Arcade.Gameplay
 
 
 
+		// Playtest: 0..1 towards the "wrong finger / locked" red. 0 restores the arc's own colours.
+		private static readonly Color LockedHigh = new Color(1f, 0.22f, 0.25f);
+		private static readonly Color LockedLow = new Color(0.62f, 0.08f, 0.14f);
+		private float redMix;
+		public float RedMix
+		{
+			get { return redMix; }
+			set
+			{
+				value = Mathf.Clamp01(value);
+				if (Mathf.Approximately(redMix, value) || arc == null) return;
+				redMix = value;
+				float alpha = Alpha;
+				Color high = Color.Lerp(GetColor(true), LockedHigh, value);
+				Color low = Color.Lerp(GetColor(false), LockedLow, value);
+				high.a = alpha;
+				low.a = alpha;
+				HighColor = high;
+				LowColor = low;
+			}
+		}
+
 		public ArcArc Arc
 		{
 			get
@@ -255,6 +277,7 @@ namespace Arcade.Gameplay
 
 		public void ReloadColor()
 		{
+			redMix = 0;
 			float alpha = Alpha;
 			if (arc != null)
 			{

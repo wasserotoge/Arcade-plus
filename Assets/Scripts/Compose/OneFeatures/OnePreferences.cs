@@ -53,6 +53,7 @@ namespace Arcade.Compose.OneFeatures
 		// Skin: the skin's Playfield/Judge images, text where the skin has none
 		public JudgeDisplayMode JudgeDisplay = JudgeDisplayMode.Skin;
 		public bool JudgeEarlyLate = true;
+		public string PlaytestKeys = "DFJK"; // lane keys for tracks 1-4 in playtest
 		public ArcColorSettings ArcColors = new ArcColorSettings();
 		public VideoRenderSettings Render = new VideoRenderSettings();
 		public bool SceneControlScripts = true;

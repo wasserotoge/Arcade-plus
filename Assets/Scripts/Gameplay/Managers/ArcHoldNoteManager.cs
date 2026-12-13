@@ -68,7 +68,8 @@ namespace Arcade.Gameplay
 				t.Position = timing.CalculatePositionByTiming(t.Timing, t.TimingGroup);
 				float endPosition = timing.CalculatePositionByTiming(t.EndTiming, t.TimingGroup);
 				t.Enable = true;
-				if (t.Judging || (t.NoInput() && t.Timing < ArcGameplayManager.Instance.ChartTiming))
+				// in playtest a hold is cut at the judgement line whether or not it is held (dimmed when not)
+				if (t.Judging || ((t.NoInput() || !Judge.ArcJudgement.AutoPlay) && t.Timing < ArcGameplayManager.Instance.ChartTiming))
 				{
 					t.Position = 0;
 				}

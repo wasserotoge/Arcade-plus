@@ -26,6 +26,12 @@ namespace Arcade.Gameplay
 			ScoreText.text = "00000000";
 			if (!ArcGameplayManager.Instance.IsLoaded) return;
 			if (ArcGameplayManager.Instance.Chart == null) return;
+			if (Judge.ArcJudgement.LiveSource is Judge.IScoreSource live)
+			{
+				ScoreText.text = live.Score.ToString("D8", CultureInfo.InvariantCulture);
+				ComboText.text = live.Combo < 2 ? "" : live.Combo.ToString(CultureInfo.InvariantCulture);
+				return;
+			}
 			ScoreText.text = CalculateScore(ArcGameplayManager.Instance.ChartTiming).ToString("D8", CultureInfo.InvariantCulture);
 
 			if (combo < 2) ComboText.text = "";
